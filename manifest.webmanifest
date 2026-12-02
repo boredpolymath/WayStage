@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "WayStage",
+  "short_name": "WayStage",
+  "description": "A local game design workbench for directors and project leads.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10151d",
+  "theme_color": "#302f46",
+  "icons": [
+    {
+      "src": "waystage-icons/waystage-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "waystage-icons/waystage-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

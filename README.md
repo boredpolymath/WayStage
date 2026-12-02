@@ -17,15 +17,17 @@ WayStage is a local game design workbench for game directors and project leads. 
 - **Remember scope decisions.** Record conflicts, mixed messages, and promise reviews. Move deferred ideas into Cornfield with a reason, or explore vague concepts in Foggy Notions.
 - **Keep a portable copy.** Export the current board as JSON or Markdown, including relationships and activity.
 
+[Open WayStage](https://boredpolymath.github.io/WayStage/)
+
 ## Start a workshop
 
-1. Download the repository ZIP using GitHub’s **Code → Download ZIP**, then extract it.
-2. Open **index.html** in a current desktop browser. Keep **styles.css** and the **waystage-icons** folder alongside it.
+1. Open [WayStage on GitHub Pages](https://boredpolymath.github.io/WayStage/) in a current browser.
+2. For a local copy, download and extract the repository ZIP, then open **index.html**. Keep **styles.css**, **app-data.js**, and **waystage-icons/** alongside it.
 3. Select **Sign in to edit** in the hero and set up the first lead account.
 4. Choose **Game Director**, **Project Lead**, or both roles.
 5. Use **New project** to start a board, or explore the Tidewatch sample.
 
-The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure and JavaScript application logic are in **index.html**. The shared desktop and mobile stylesheet is **styles.css**, with media queries adapting the layout to the viewport.
+The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure and main JavaScript application logic are in **index.html**. **app-data.js** validates stored boards and imported backups. The shared desktop and mobile stylesheet is **styles.css**, with media queries adapting the layout to the viewport.
 
 First-time users can open **Category guide** in the desktop sidebar or **Guide** in the mobile bottom navigation. It explains the eight starting categories, Foggy Notions, Cornfield, and ranking, and is available before sign-in.
 
@@ -39,7 +41,7 @@ Use the **Edit** button beside Categories to add, rename, reorder, archive, or r
 
 ### Desktop
 
-The centered WayStage wordmark sits above the workspace. Export and the signed-in account control are on the right. The sidebar holds the project dropdown, New project, workshop views, and category links.
+The centered WayStage wordmark sits above the workspace. Backup, Export, and the signed-in account control are on the right. The sidebar holds the project dropdown, New project, workshop views, and category links.
 
 Board view groups cards into two columns of category panels when space allows. Each panel has a category header and matching card count. Select its header to collapse or expand its nested cards. List view shows compact rows. The layout choice is remembered in the browser.
 
@@ -47,7 +49,7 @@ Search matches card titles. **All statuses** narrows All cards to Active, Foggy 
 
 ### Mobile
 
-The WayStage mark and Export share a fixed header. A floating bottom bar opens **Board**, **Design links**, **Reviews**, **Activity**, and **Guide**. The active view is highlighted. Board corresponds to the desktop All cards view.
+The WayStage mark, Backup, and Export share a fixed header. A floating bottom bar opens **Board**, **Design links**, **Reviews**, **Activity**, and **Guide**. The active view is highlighted. Board corresponds to the desktop All cards view.
 
 The project controls and content scroll between the header and bottom bar. The app contains the scroll region to keep both bars in place at the top and bottom boundaries. The bars include spacing for device safe areas.
 
@@ -74,15 +76,23 @@ Projects and account records live in this browser’s storage. Browser profiles 
 
 Local account passwords use salted PBKDF2 verification. Account sessions are stored per tab. Local sign-in provides an editing gate and attribution within the application. The workspace is unencrypted and readable by someone with access to the browser profile or developer tools.
 
-Export currently works per project. JSON and Markdown exports are reference and backup files, and general file import is a future enhancement. Older account workspaces can be copied through **Account → Import previous projects** when available. Projects with differing edits are imported as separate copies.
+Export downloads the current project as JSON or Markdown. **Backup → Download workspace backup** captures all projects as JSON. A signed-in lead can restore a workspace backup or project JSON export through **Backup → Restore from JSON**. A preview lists the incoming projects before you confirm. Restoring adds new projects, with a restored suffix for existing names. Markdown is a readable reference format. Lead accounts and password verifiers stay in the source browser. Older account workspaces can be copied through **Account → Import previous projects** when available. Projects with differing edits are imported as separate copies.
 
-Workspace saves check for changes made by another tab. If a conflict is reported, export unsaved boards before reloading to open the latest saved workspace.
+Workspace saves check for changes made by another tab. If a conflict is reported, download a workspace backup before reloading to open the latest saved workspace. Failed saves remain marked as unsaved with Retry save and Download backup controls. Leaving the page prompts you when unsaved workspace changes remain.
 
 ## Project status
 
-WayStage is an early, local browser application. Browser-based PWA installation, cloud collaboration, cross-device synchronization, and account recovery are future possibilities. The app makes no external network requests during normal use.
+WayStage 0.2.0 is a browser-local release hosted on GitHub Pages. App files are downloaded over HTTPS. Projects and account records are stored in the browser. Cloud collaboration, automatic cross-device synchronization, and password recovery are future possibilities.
+
+The hosted app includes a web app manifest and a service worker. After a successful online visit and cache installation, it can reopen and edit locally while offline. Browsers that support installation can install it as an app. Local-file use opens the same application directly from disk.
+
+An updated hosted version waits while old app tabs are open. Save or back up your work, close all WayStage tabs, then reopen to apply an available update. See [release notes and verification](docs/RELEASE.md).
 
 Desktop is the primary workspace. Mobile layouts provide dropdown category navigation and fixed navigation bars. Device-specific browser behavior should be checked on the devices you intend to use.
+
+## Move from the local file to the hosted app
+
+The file copy and hosted app have separate browser storage. Open the existing copy, choose Backup, and download a workspace backup. Open the hosted app, set up a local lead account, then restore that JSON file through Backup. Check the restored projects before removing the original copy.
 
 ## Contribute
 
