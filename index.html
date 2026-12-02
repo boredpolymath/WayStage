@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Waystage</title>
 <link rel="icon" sizes="any" type="image/svg+xml" href="waystage-icons/favicon.svg">
@@ -268,7 +268,18 @@ dialog::backdrop{background:#080f18ac}
  .trace-layout{grid-template-columns:minmax(0,1fr)}
  .trace-index .trace-items{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
+.mobile-bottom-nav{display:none}
 @media(max-width:680px){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ .top{position:fixed;z-index:20;inset:0 0 auto;height:calc(56px + env(safe-area-inset-top))!important;padding-top:calc(5px + env(safe-area-inset-top))!important}
+ .shell{position:fixed;inset:calc(56px + env(safe-area-inset-top)) 0 calc(82px + env(safe-area-inset-bottom));min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;scroll-padding:12px;-webkit-overflow-scrolling:touch}
+ .rail nav>.rail-section{display:none}
+ .mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:20;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:62px;padding:4px;border:1px solid #72718d;border-radius:16px;background:#302f46;box-shadow:0 -4px 22px #060b1480,0 8px 20px #060b1499}
+ .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 1px;border:0;background:transparent;border-radius:11px;color:#c7d1e0;font-size:10px;line-height:1.3;min-width:0}
+ .mobile-bottom-nav .nav-icon{font-size:18px;line-height:22px;width:auto;color:inherit}
+ .mobile-bottom-nav .nav-text{flex:none}
+ .mobile-bottom-nav button[aria-current="page"]{background:#4b4965;color:#ffce68}
+ .mobile-bottom-nav .count{display:none}
  .top{display:flex;justify-content:space-between;padding:5px 12px;height:56px;gap:8px}
  .brand{width:180px;flex:0 1 180px}
  .top-right{gap:5px;flex:none}
@@ -341,6 +352,7 @@ dialog::backdrop{background:#080f18ac}
   <div id="view"></div>
  </main>
 </div>
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Main navigation" hidden></nav>
 <dialog id="dialog" aria-labelledby="dialog-title">
  <form id="dialog-form">
   <header class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="quiet close" data-action="close" aria-label="Close">×</button></header>
@@ -546,6 +558,7 @@ function render() {
  $("rail").hidden=!project;
  $("export-button").hidden=!project;
  $("metrics").hidden=!project;
+ $("mobile-bottom-nav").hidden=!project;
  if(!project){
   showProjectMenu(false);
   $("project-menu").innerHTML="";
@@ -587,6 +600,10 @@ function render() {
   const current=route===key && (key==="unranked" || key==="conflicts")?' aria-current="page"':"";
   return '<button class="metric" data-action="nav" data-value="'+key+'"'+current+'><span class="metric-icon" aria-hidden="true">'+boardRoutes[key][0]+'</span><strong>'+counts[key]+'</strong><span class="metric-label">'+boardRoutes[key][1]+'</span></button>';
  }).join("");
+ const bottomLabels={board:"Board",links:"Design links",reviews:"Reviews",history:"Activity",guide:"Guide"};
+ $("mobile-bottom-nav").innerHTML=["board","links","reviews","history","guide"].map(key=>
+  navButton(boardRoutes[key][0],bottomLabels[key],key)
+ ).join("");
  const category=route.startsWith("category:")?route.slice(9):"";
  const title=category || boardRoutes[route][1];
  const searchable=route==="board" || !!category || ["unranked","fog","corn"].includes(route);
@@ -1151,7 +1168,7 @@ document.addEventListener("click",event=>{
  switch(action){
   case "nav":{
    route=value;query="";statusFilter="";render();
-   const replacement=Array.from(document.querySelectorAll('button[data-action="nav"]')).find(button=>button.dataset.value===value);
+   const replacement=Array.from(document.querySelectorAll('button[data-action="nav"]')).find(button=>button.dataset.value===value && button.getClientRects().length);
    replacement?.focus({preventScroll:true});
    break;
   }
