@@ -35,3 +35,11 @@ Follow [SECURITY.md](SECURITY.md) for vulnerabilities and account-related securi
 The hosted app and a downloaded file have separate browser storage. Move boards with a JSON workspace backup and set up a lead account in the destination.
 
 Offline reopening requires a successful earlier online visit with the app cache installed. When an update is ready, save your work, close all WayStage tabs, and reopen. If offline preparation fails, the app reports it. Browser installation availability depends on the browser.
+
+## Browser installation
+
+Open the hosted HTTPS URL directly in Chrome, Edge, or Safari. Use **Install WayStage** in the hero when it is available. The browser controls the confirmation and can decline or delay installation.
+
+Open **Installation help** in the hero for browser-menu options. Safari on Mac offers Add to Dock through Share. Safari on iPhone and iPad offers Add to Home Screen. Embedded previews and downloaded HTML files should use the hosted URL in a full browser.
+
+If an older cached version is open, save your work, close all WayStage tabs, and reopen the HTTPS app. Repeated prompt dismissal or an existing installation can also affect what the browser offers.

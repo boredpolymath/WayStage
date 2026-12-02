@@ -35,7 +35,8 @@
  <main>
   <div class="save-warning" id="save-warning" role="status" hidden><span>Changes are unsaved.</span><button type="button" data-action="retry-save">Retry save</button><button type="button" data-action="backup">Download backup</button></div>
   <p id="notice" class="notice" role="status" hidden></p>
-  <div class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow" id="board-mode">Game design workshop</div><h1 id="project-name"></h1><p id="project-concept"></p></div><button class="primary" id="board-action" data-action="account" aria-haspopup="dialog">Sign in to edit</button></div>
+  <div class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow" id="board-mode">Game design workshop</div><h1 id="project-name"></h1><p id="project-concept"></p></div><div class="hero-actions"><button class="primary" id="board-action" data-action="account" aria-haspopup="dialog">Sign in to edit</button><button type="button" id="install-app" hidden>Install WayStage</button><button type="button" class="quiet install-help" data-action="install-help" aria-haspopup="dialog">Installation help</button></div></div>
+  <p class="install-status small" id="install-status" role="status"></p>
   <div class="metrics" id="metrics" aria-label="Board overview"></div>
   <div id="view"></div>
  </main>
@@ -56,6 +57,7 @@
   <footer class="dialog-foot"><button type="button" id="cancel-delete-card" data-action="cancel-delete-card">Cancel</button><button class="card-delete-confirm" type="submit">Delete card</button></footer>
  </form>
 </dialog>
+<script src="install.js" defer></script>
 <script src="app-data.js"></script>
 <script>
 "use strict";
@@ -834,6 +836,16 @@ function downloadJson(filename, data) {
  link.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function showInstallHelp() {
+ openDialog("Install WayStage",'<p class="account-copy">Open the hosted app directly in a browser to install it on your device.</p>'+
+  '<p class="account-copy"><a href="https://boredpolymath.github.io/WayStage/" target="_blank" rel="noopener noreferrer">Open WayStage in a browser</a></p>'+
+  '<dl class="card-facts"><dt>Chrome or Edge</dt><dd>Use Install WayStage when it appears in the hero, or use the browser’s app installation option in the address bar or menu.</dd>'+
+  '<dt>Safari on Mac</dt><dd>Open the Share menu and choose Add to Dock.</dd>'+
+  '<dt>Safari on iPhone or iPad</dt><dd>Open the Share menu and choose Add to Home Screen.</dd>'+
+  '<dt>Embedded previews</dt><dd>Open the hosted URL in Chrome, Edge, or Safari. Installation controls depend on the browser hosting the page.</dd>'+
+  '<dt>Downloaded HTML</dt><dd>Use the HTTPS link above for browser installation.</dd></dl>'+
+  '<p class="account-copy small muted">Your browser asks for confirmation before installation. To apply an app update, save your work, close all WayStage tabs, and reopen the hosted URL.</p>',null);
+}
 function showBackup() {
  const restore=account?'<label>Restore from JSON<input id="restore-file" type="file" accept=".json,application/json"></label><p class="small muted">A project export or workspace backup is added as new projects after you review it.</p>':"";
  openDialog("Backup and restore",'<p class="account-copy">Download all projects, including card relationships, reviews, and activity. Lead accounts and passwords stay in this browser.</p>'+
@@ -932,6 +944,7 @@ document.addEventListener("click",event=>{
    renderResults();
    Array.from($("results").querySelectorAll(".trace-pick")).find(item=>item.dataset.value===value)?.focus({preventScroll:true});
    break;
+  case "install-help": showInstallHelp();break;
   case "backup": showBackup();break;
   case "download-backup":
    downloadJson("waystage-workspace.json",{format:"waystage-workspace",version:1,exportedAt:new Date().toISOString(),workspace});

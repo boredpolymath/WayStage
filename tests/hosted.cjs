@@ -25,6 +25,15 @@ const assert = require("node:assert/strict");
     });
     assert.equal(manifest.name, "WayStage");
     assert.equal(manifest.display, "standalone");
+    assert.equal(manifest.id, "/WayStage/");
+    const diagnostics = await context.newCDPSession(page);
+    const appManifest = await diagnostics.send("Page.getAppManifest");
+    assert.deepEqual(appManifest.errors, []);
+    assert.equal(appManifest.manifest.id, new URL("/WayStage/", page.url()).href);
+    assert.deepEqual((await diagnostics.send("Page.getInstallabilityErrors")).installabilityErrors, []);
+    if(await page.evaluate(() => typeof navigator.install === "function")){
+      assert(await page.getByRole("button", { name: "Install WayStage", exact: true }).isVisible());
+    }
     assert.equal(manifest.icons.length, 2);
     await page.getByRole("button", { name: "Sign in to edit" }).click();
     await page.getByLabel("Account name").fill("Hosted release check");

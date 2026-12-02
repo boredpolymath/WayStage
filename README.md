@@ -84,7 +84,7 @@ Workspace saves check for changes made by another tab. If a conflict is reported
 
 WayStage 0.2.0 is a browser-local release hosted on GitHub Pages. App files are downloaded over HTTPS. Projects and account records are stored in the browser. Cloud collaboration, automatic cross-device synchronization, and password recovery are future possibilities.
 
-The hosted app includes a web app manifest and a service worker. After a successful online visit and cache installation, it can reopen and edit locally while offline. Browsers that support installation can install it as an app. Local-file use opens the same application directly from disk.
+The hosted app includes a web app manifest and a service worker. After a successful online visit and cache installation, it can reopen and edit locally while offline. When the browser supports a direct install request, **Install WayStage** appears in the hero and opens the browser’s confirmation flow. **Installation help** explains browser-menu installation, Safari options, and opening the HTTPS app outside embedded previews. Local-file use opens the same application directly from disk.
 
 An updated hosted version waits while old app tabs are open. Save or back up your work, close all WayStage tabs, then reopen to apply an available update. See [release notes and verification](docs/RELEASE.md).
 
