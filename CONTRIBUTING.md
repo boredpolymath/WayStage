@@ -10,7 +10,7 @@ Search existing issues before opening a bug report or feature request. Explain t
 
 Clone the repository and open **index.html** directly in your browser. Use a separate browser profile for testing so experiments stay separate from your own workshop.
 
-The app uses **index.html** for HTML and inline JavaScript, **styles.css** for shared desktop and mobile styling, and **app-data.js** for shared validation. Edit the existing media queries when changing responsive layouts. Keep asset references relative so it continues to work from disk. Keep categories, relationships, account behavior, and stored data compatible with older workspaces.
+The app uses **index.html** for HTML and inline JavaScript, **styles.css** for shared desktop and mobile styling, **app-data.js** for shared validation, and **install.js** for browser installation controls. Edit the existing media queries when changing responsive layouts. Keep asset references relative so it continues to work from disk. Keep categories, relationships, account behavior, and stored data compatible with older workspaces.
 
 ## Verify the change
 

@@ -22,7 +22,7 @@ WayStage is a local game design workbench for game directors and project leads. 
 ## Start a workshop
 
 1. Open [WayStage on GitHub Pages](https://boredpolymath.github.io/WayStage/) in a current browser.
-2. For a local copy, download and extract the repository ZIP, then open **index.html**. Keep **styles.css**, **app-data.js**, and **waystage-icons/** alongside it.
+2. For a local copy, download and extract the repository ZIP, then open **index.html**. Keep **styles.css**, **app-data.js**, **install.js**, and **waystage-icons/** alongside it.
 3. Select **Sign in to edit** in the hero and set up the first lead account.
 4. Choose **Game Director**, **Project Lead**, or both roles.
 5. Use **New project** to start a board, or explore the Tidewatch sample.
