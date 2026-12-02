@@ -24,7 +24,13 @@ npm test
 
 The Playwright smoke checks open **index.html** through a file URL in a fresh browser context. They cover local sign-in, lead roles, project and card changes, relationships, activity deletion, exports, and responsive layouts. Screenshots go to **test-results/**. Set **WAYSTAGE_BROWSER** to a Chromium executable path when using an existing installation.
 
-Check the visible layout and keyboard access for any interface you change. For storage changes, check older saved data and failed writes. Keep user-facing language focused on game design.
+Check the visible layout and keyboard access for any interface you change.
+
+For mobile navigation, check the Categories dropdown, all five bottom-bar destinations, the active-page highlight, and the right-aligned Board/List toggle. Verify that the header and bottom bar remain visible at both scroll boundaries, in portrait and landscape. Check safe-area spacing and that the final content can scroll clear of the bottom bar. Browser emulation covers layout, and physical-device checks establish touch and browser overscroll behavior.
+
+The app preserves storage keys from its earlier Big Board name so existing projects remain accessible. Keep those keys compatible when editing branding or navigation.
+
+For storage changes, check older saved data and failed writes. Keep user-facing language focused on game design. Update the README, support instructions, and relevant screenshots when changing a workflow. Category guide definitions describe the starting categories, including projects whose leads later rename or archive them.
 
 ## Submit a pull request
 

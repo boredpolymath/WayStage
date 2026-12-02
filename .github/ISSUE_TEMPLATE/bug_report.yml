@@ -22,6 +22,19 @@ body:
       label: Browser and operating system
     validations:
       required: true
+  - type: input
+    id: viewport
+    attributes:
+      label: Screen size and orientation
+      description: For mobile layout issues, include portrait or landscape and whether you were at a scroll boundary.
+  - type: dropdown
+    id: session
+    attributes:
+      label: Account state
+      options:
+        - Signed out
+        - Signed in as a lead
+        - Unsure
   - type: textarea
     id: context
     attributes:

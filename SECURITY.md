@@ -14,6 +14,8 @@ Keep passwords, project exports, and personal data out of public issue reports.
 
 WayStage stores account password verifiers and project data in browser storage. Project data is unencrypted. Anyone with access to the browser profile or developer tools can inspect or modify it.
 
-The local account interface controls normal editing workflows. It is not a substitute for operating-system account security or a backend authorization service. Password recovery and automatic security updates are currently unavailable.
+All local lead accounts share the same workspace. Signed-out visitors can read and export project data. Sessions use tab-specific session storage, and salted PBKDF2 password verifiers use local storage. Protect access to the operating-system account and browser profile. Password recovery and automatic security updates are currently unavailable.
+
+Activity entries can be deleted by signed-in leads. The Activity view is a working project history whose entries can be removed through the app. Project exports contain the current history and may include names, discussions, and design decisions. Handle those files as project data.
 
 Use a separate test browser profile when investigating storage or account behavior.

@@ -8,6 +8,7 @@ WayStage is a local game design workbench for game directors and project leads. 
 
 ## From workshop to working design
 
+- **Learn the workshop.** Open Category guide for definitions, examples, and guidance on ranking and setting ideas aside.
 - **Keep several games in view.** Create a project for each game and switch between independent boards.
 - **Organize the design.** Color-coded category panels group compact cards under collapsible headers. Switch between Board and List layouts.
 - **Make priorities explicit.** Rank cards, preserve ties, and find unranked ideas.
@@ -26,7 +27,7 @@ WayStage is a local game design workbench for game directors and project leads. 
 
 The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure, CSS styles, and JavaScript application logic are contained in **index.html**.
 
-First-time users can open **Category guide** in the sidebar for definitions and examples of the eight starting categories, plus guidance on Foggy Notions, Cornfield, and ranking. The guide is available before sign-in.
+First-time users can open **Category guide** in the desktop sidebar or **Guide** in the mobile bottom navigation. It explains the eight starting categories, Foggy Notions, Cornfield, and ranking, and is available before sign-in.
 
 ## Run the design review
 
@@ -34,21 +35,54 @@ Start with the Creative Promises that describe the experience your game should d
 
 Use the **Edit** button beside Categories to add, rename, reorder, archive, or restore a category. Open a card to edit or delete it. The project dropdown includes confirmed project deletion, and Activity entries can be deleted individually.
 
+## Find your way around
+
+### Desktop
+
+The centered WayStage wordmark sits above the workspace. Export and the signed-in account control are on the right. The sidebar holds the project dropdown, New project, workshop views, and category links.
+
+Board view groups cards into two columns of category panels when space allows. Each panel has a category header and matching card count. Select its header to collapse or expand its nested cards. List view shows compact rows. The layout choice is remembered in the browser.
+
+Search matches card titles. **All statuses** narrows All cards to Active, Foggy Notions, or Cornfield. Category navigation and project switching clear the current search and status selection. The overview counters open Unranked, Open conflicts, Foggy Notions, and Cornfield.
+
+### Mobile
+
+The WayStage mark and Export share a fixed header. A floating bottom bar opens **Board**, **Design links**, **Reviews**, **Activity**, and **Guide**. The active view is highlighted. Board corresponds to the desktop All cards view.
+
+The project controls and content scroll between the header and bottom bar. The app contains the scroll region to keep both bars in place at the top and bottom boundaries. The bars include spacing for device safe areas.
+
+Use the **Categories** dropdown to select a category or a set-aside destination without horizontal scrolling. Signed-in leads can use **Edit** beside its heading to manage categories in a dialog. Search and status controls sit above the Board/List toggle, which aligns to the right. The signed-in account control uses an initial to save space.
+
+![WayStage mobile category dropdown and floating bottom navigation](docs/mobile-navigation.png)
+
+## Maintain a project
+
+- Select a project in the dropdown to switch boards. A new project starts with the eight default categories and an empty board.
+- Open a card to edit its title, description, category, status, rank, definition, discussion notes, stack, and promise links. Card deletion has a confirmation showing affected references and records.
+- Use **Edit** beside Categories to add, rename, reorder, archive, or restore categories. Renaming updates assigned cards and preserves the category color.
+- In **Design links**, choose a Creative Promise to inspect supporting cards, related open concerns, and the latest review.
+- Delete an individual Activity entry with its row’s Delete button. Confirming removes the log entry while preserving the recorded board change.
+- Choose **Delete project…** in the project dropdown to remove the selected board after confirmation. Deleting the final project shows an empty workspace with a New project action.
+
+Card, project, and Activity deletion are permanent within the current workspace. Export a project before deleting information you may want to revisit.
+
 ## Local ownership
 
 All lead accounts in the same browser profile maintain one shared workspace. Signed-out visitors can browse it read-only. A signed-in lead can add another lead account through the account dialog. Activity records the lead responsible for a change.
 
 Projects and account records live in this browser’s storage. Browser profiles and computers have separate copies. Clearing site data can remove those records, and moving or renaming the HTML file may change which saved data the browser exposes. Export important boards before moving the app or clearing browser data.
 
-Local account passwords use salted PBKDF2 verification. The workspace itself is readable by someone with access to the browser’s storage or developer tools. Local sign-in provides an editing gate and attribution within the application. It does not provide encrypted project storage or server-enforced access control.
+Local account passwords use salted PBKDF2 verification. Account sessions are stored per tab. Local sign-in provides an editing gate and attribution within the application. The workspace is unencrypted and readable by someone with access to the browser profile or developer tools.
 
-Export currently works per project. JSON and Markdown exports are reference and backup files, and general file import is a future enhancement. Older account workspaces can be copied through **Account → Import previous projects** when available.
+Export currently works per project. JSON and Markdown exports are reference and backup files, and general file import is a future enhancement. Older account workspaces can be copied through **Account → Import previous projects** when available. Projects with differing edits are imported as separate copies.
+
+Workspace saves check for changes made by another tab. If a conflict is reported, export unsaved boards before reloading to open the latest saved workspace.
 
 ## Project status
 
 WayStage is an early, local browser application. Browser-based PWA installation, cloud collaboration, cross-device synchronization, and account recovery are future possibilities. The app makes no external network requests during normal use.
 
-Desktop is the primary workspace. Responsive layouts support narrower windows.
+Desktop is the primary workspace. Mobile layouts provide dropdown category navigation and fixed navigation bars. Device-specific browser behavior should be checked on the devices you intend to use.
 
 ## Contribute
 

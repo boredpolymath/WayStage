@@ -6,7 +6,7 @@ body:
     id: workflow
     attributes:
       label: What are you trying to do?
-      description: Describe the director or lead workflow.
+      description: Describe the director or lead workflow and whether it is on desktop, mobile, or both.
     validations:
       required: true
   - type: textarea
