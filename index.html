@@ -80,6 +80,7 @@ textarea{resize:vertical}
 .rail .rail-items button{display:flex;align-items:center;text-align:left;width:100%;min-height:31px;border-color:transparent;background:transparent;gap:8px;padding:4px 7px;color:#bdc9d8;font-size:13px}
 .rail .rail-items button:hover{color:var(--ink);background:#1d2b3b}
 .rail nav [aria-current="page"]{color:var(--ink);background:#233748;border-left:2px solid var(--accent);padding-left:6px;font-weight:720}
+.mobile-category-picker{display:none}
 .rail-category-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 4px 5px 8px}
 .rail-category-heading .rail-label{margin:0}
 .category-edit{min-height:25px;padding:2px 7px;background:transparent;color:var(--accent);font-size:11px}
@@ -268,8 +269,10 @@ dialog::backdrop{background:#080f18ac}
  .trace-index .trace-items{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 }
 @media(max-width:680px){
- .top{padding:4px 12px 7px;height:auto;row-gap:2px}
- .top-right{grid-row:2;grid-column:1/-1;gap:5px}
+ .top{display:flex;justify-content:space-between;padding:5px 12px;height:56px;gap:8px}
+ .brand{width:180px;flex:0 1 180px}
+ .top-right{gap:5px;flex:none}
+ .account-name{display:none}
  .top-right button{padding:4px 8px}
  .account-name{max-width:90px}
  .shell{display:block}
@@ -279,8 +282,9 @@ dialog::backdrop{background:#080f18ac}
  .rail nav{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
  .rail-section{min-width:0;margin:0}
  .rail nav>.rail-section .rail-items,.rail-category-items{display:flex;min-width:0;gap:5px;overflow:auto}
- .rail-library{display:flex;align-items:center;gap:7px;min-width:0}
- .rail-category-items{flex:1}
+ .rail-library{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+ .mobile-category-picker{display:block;width:100%;min-width:0}
+ .rail-category-items{display:none}
  .rail-category-items .rail-section,.rail-category-items .rail-items{display:contents}
  .rail-category-heading{margin:0;flex:none}
  .rail .rail-items button{width:auto;white-space:nowrap;flex:none;padding:5px 9px}
@@ -297,7 +301,9 @@ dialog::backdrop{background:#080f18ac}
  .metric strong{font-size:16px}
  .metric .metric-icon{width:20px;height:20px;font-size:13px}
  .metric .metric-label{font-size:11px}
- .view-controls,.filters{flex:1 1 auto}
+ .view-controls{width:100%;justify-content:flex-end}
+ .filters{flex:1 1 100%}
+ .layout-control{margin-left:auto}
  .filters input{flex:1 1 116px;width:116px;min-width:0}
  .filters select{max-width:130px}
  .card-grid{grid-template-columns:minmax(0,1fr)}
@@ -568,10 +574,13 @@ function render() {
  function navSection(title,entries) {return '<div class="rail-section"><div class="rail-label eyebrow">'+title+'</div><div class="rail-items">'+entries.join("")+'</div></div>';}
  const routeLink = key => navButton(...boardRoutes[key],key,counts[key]);
  const categoryLinks=state.categories.filter(item=>!item.archived).map(item=>navButton("",item.name,"category:"+item.name,activeCards().filter(card=>card.category===item.name).length,categoryTone(item.name))).join("");
+ const mobileCategories=opt("board","All categories",route)+state.categories.filter(item=>!item.archived).map(item=>opt("category:"+item.name,item.name,route)).join("")+
+  '<optgroup label="Set aside">'+["fog","corn"].map(key=>opt(key,boardRoutes[key][1],route)).join("")+'</optgroup>';
  const categoryEdit=account?'<button class="category-edit" type="button" data-action="manage-categories" aria-label="Edit categories" aria-haspopup="dialog">Edit</button>':"";
  $("nav").innerHTML=
   navSection("Workshop",["board","links","reviews","history","guide"].map(routeLink))+
   '<div class="rail-library"><div class="rail-category-heading"><h2 class="rail-label eyebrow">Categories</h2>'+categoryEdit+'</div>'+
+  '<select class="mobile-category-picker" id="mobile-category-picker" aria-label="Browse categories">'+mobileCategories+'</select>'+
   '<div class="rail-category-items"><div class="rail-section rail-items">'+categoryLinks+'</div>'+
   navSection("Set aside",["fog","corn"].map(routeLink))+'</div></div>';
  $("metrics").innerHTML=["unranked","conflicts","fog","corn"].map(key=>{
@@ -1224,6 +1233,13 @@ $("project-picker").addEventListener("keydown",event=>{
  items[destinations[event.key]].focus();
 });
 $("export-button").addEventListener("click",exportBoard);
+$("nav").addEventListener("change",event=>{
+ if(event.target.id!=="mobile-category-picker") return;
+ route=event.target.value;
+ query=statusFilter="";
+ render();
+ $("mobile-category-picker").focus();
+});
 $("view").addEventListener("input",event=>{
  if(event.target.id==="query"){query=event.target.value;renderResults();}
 });
