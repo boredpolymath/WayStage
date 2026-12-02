@@ -20,12 +20,12 @@ WayStage is a local game design workbench for game directors and project leads. 
 ## Start a workshop
 
 1. Download the repository ZIP using GitHub’s **Code → Download ZIP**, then extract it.
-2. Open **index.html** in a current desktop browser. Keep the **waystage-icons** folder alongside it.
+2. Open **index.html** in a current desktop browser. Keep **styles.css** and the **waystage-icons** folder alongside it.
 3. Select **Sign in to edit** in the hero and set up the first lead account.
 4. Choose **Game Director**, **Project Lead**, or both roles.
 5. Use **New project** to start a board, or explore the Tidewatch sample.
 
-The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure, CSS styles, and JavaScript application logic are contained in **index.html**.
+The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure and JavaScript application logic are in **index.html**. The shared desktop and mobile stylesheet is **styles.css**, with media queries adapting the layout to the viewport.
 
 First-time users can open **Category guide** in the desktop sidebar or **Guide** in the mobile bottom navigation. It explains the eight starting categories, Foggy Notions, Cornfield, and ranking, and is available before sign-in.
 
