@@ -17,7 +17,7 @@ The app uses **index.html** for HTML and inline JavaScript, and **styles.css** f
 Use Node.js 20 or later and install the development dependencies.
 
 ```sh
-npm install
+npm ci
 npx playwright install chromium
 npm test
 ```
