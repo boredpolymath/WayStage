@@ -1,0 +1,13 @@
+{
+  "name": "waystage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local game design workbench for directors and project leads.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0"
+  }
+}

@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Waystage</title>
+<link rel="icon" sizes="any" type="image/svg+xml" href="waystage-icons/favicon.svg">
+<link rel="icon" sizes="512x512" type="image/png" href="waystage-icons/waystage-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="waystage-icons/apple-touch-icon.png">
+<meta name="application-name" content="Waystage">
+<meta name="apple-mobile-web-app-title" content="Waystage">
+<style>
+:root {
+ color-scheme:dark;
+ --canvas:#10151d;
+ --navigation:#302f46;
+ --panel:#192330;
+ --panel-hover:#233345;
+ --input:#111a25;
+ --ink:#edf3fa;
+ --muted:#a6b7ca;
+ --subtle:#8ea4bb;
+ --line:#344458;
+ --line-soft:#2b3a4d;
+ --accent:#75dbef;
+ --accent-ink:#0c2130;
+ --accent-surface:#203d4a;
+ --warning:#f4c27f;
+ --danger:#ffaaa9;
+ --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid var(--line);border-radius:4px;background:var(--panel);min-height:34px;padding:5px 11px}
+button:hover{background:var(--panel-hover);border-color:#66819c}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+input,select,textarea{border:1px solid #526781;border-radius:4px;background:var(--input);padding:5px 9px;min-height:34px;max-width:100%}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+textarea{resize:vertical}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:750}
+.primary:hover{background:#adf0fc;color:var(--accent-ink);border-color:#adf0fc}
+.quiet{background:transparent;border-color:transparent}
+.muted{color:var(--muted)}
+.small{font-size:12px;line-height:1.5}
+.eyebrow{font-family:var(--mono);font-size:10px;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--subtle)}
+.count{font:11px/1.4 var(--mono);color:var(--muted)}
+
+.top{height:56px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:0 24px;background:var(--navigation);gap:12px}
+.brand{grid-column:2;grid-row:1;display:flex;align-items:center;width:204px;min-width:0}
+.brand svg{display:block;width:100%;height:auto;max-height:46px;border-radius:3px}
+.top-right{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:8px}
+.account-button{display:flex;align-items:center;gap:8px;min-width:0}
+.account-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-initial{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#304e64;color:#c6f5ff;font-size:11px;font-weight:800;flex:none}
+
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 56px)}
+.shell.no-projects{grid-template-columns:minmax(0,1fr)}
+.rail{background:var(--navigation);border-right:1px solid var(--line);padding:20px 12px}
+.project-controls{display:grid;gap:7px;margin:0 0 22px}
+.project-picker{position:relative;min-width:0}
+.project-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font-weight:700}
+.project-trigger[aria-expanded="true"]{background:var(--accent-surface);border-color:#578399}
+.project-trigger-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-chevron{margin-right:2px;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);flex:none}
+.project-menu{position:absolute;z-index:5;top:calc(100% + 4px);left:0;width:100%;max-height:min(300px,55vh);overflow:auto;background:#182431;border:1px solid #526781;border-radius:5px;padding:4px;box-shadow:0 10px 22px #070b13aa}
+.project-option{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border-color:transparent;background:transparent;text-align:left;overflow-wrap:anywhere}
+.project-option[aria-checked="true"]{background:var(--accent-surface);color:var(--accent);font-weight:750}
+.project-option:focus-visible{outline-offset:-3px}
+.project-delete{margin-top:4px;border-top-color:var(--line);border-top-left-radius:0;border-top-right-radius:0;color:var(--danger)}
+.project-delete:hover{background:#462b31;border-color:#86545e}
+.project-controls>[data-action="new-project"]{white-space:nowrap;background:transparent}
+.project-controls>[data-action="new-project"]:hover{background:var(--panel-hover)}
+.rail-section{margin:0 0 18px}
+.rail-label{margin:0 8px 6px}
+.rail .rail-items button{display:flex;align-items:center;text-align:left;width:100%;min-height:31px;border-color:transparent;background:transparent;gap:8px;padding:4px 7px;color:#bdc9d8;font-size:13px}
+.rail .rail-items button:hover{color:var(--ink);background:#1d2b3b}
+.rail nav [aria-current="page"]{color:var(--ink);background:#233748;border-left:2px solid var(--accent);padding-left:6px;font-weight:720}
+.rail-category-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 4px 5px 8px}
+.rail-category-heading .rail-label{margin:0}
+.category-edit{min-height:25px;padding:2px 7px;background:transparent;color:var(--accent);font-size:11px}
+.nav-icon{width:16px;flex:none;text-align:center;color:var(--accent)}
+.nav-text{flex:1;overflow-wrap:anywhere}
+.rail-foot{padding:12px 8px;border-top:1px solid var(--line-soft);color:var(--subtle)}
+
+main{padding:24px 28px 48px;max-width:1600px;width:100%;margin:0 auto;align-self:start}
+.notice{padding:8px 11px;margin:0 0 12px;border:1px solid #4a7189;border-radius:4px;background:#182d3d;color:#d4e7f5;overflow-wrap:anywhere}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:156px;gap:16px;padding:24px;border:1px solid #3d536c;border-radius:6px;background:linear-gradient(105deg,#182536 14%,#182b40 65%,#14283a)}
+.hero-copy{position:relative;z-index:1;min-width:0}
+.hero .eyebrow{color:#a9cddb}
+.hero h1{font-size:clamp(28px,3.5vw,46px);line-height:1.1;letter-spacing:-.05em;margin:5px 0 6px;overflow-wrap:anywhere}
+.hero p{margin:0;color:#c0d1e2;white-space:pre-line;overflow-wrap:anywhere}
+.hero button{position:relative;z-index:1;flex:none}
+.hero-art{position:absolute;inset:0 0 0 33%;pointer-events:none;background:linear-gradient(90deg,#18283b,transparent 42%),repeating-linear-gradient(0deg,transparent 0 18px,#4b80a232 18px 19px),repeating-linear-gradient(90deg,transparent 0 18px,#4b80a232 18px 19px)}
+.hero-art::before,.hero-art::after{content:"";position:absolute;pointer-events:none}
+.hero-art::before{width:440px;height:300px;right:72px;top:-66px;border-radius:50%;background:repeating-radial-gradient(ellipse at center,transparent 0 16px,#68aec556 17px 18px,transparent 19px 28px);transform:rotate(-24deg) scaleY(.57)}
+.hero-art::after{inset:0;background:linear-gradient(90deg,#19293d,transparent 49%),linear-gradient(0deg,#14283a99,transparent 42%)}
+
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 22px}
+.metric{display:grid;grid-template-columns:26px min-content minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;text-align:left;min-height:48px}
+.metric strong{font:700 19px/1 var(--mono)}
+.metric .metric-icon{width:26px;height:26px;display:grid;place-items:center;background:#253851;color:#b8d3f3;border-radius:3px;font-size:15px}
+.metric[data-value="conflicts"] .metric-icon{color:var(--warning);background:#413427}
+.metric[data-value="fog"] .metric-icon{color:#dcc3fc;background:#382e51}
+.metric[data-value="corn"] .metric-icon{color:#d5cbbf;background:#392f2e}
+.metric .metric-label{font-size:12px;line-height:1.35;color:var(--muted)}
+.metric[aria-current="page"]{background:var(--accent-surface);border-color:#5a94a8}
+
+.head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.head h2{margin:0;font-size:22px;line-height:1.25;font-weight:750;letter-spacing:-.025em}
+.view-controls,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.view-controls:empty{display:none}
+.filters input{width:185px}
+.filters select{max-width:175px}
+.layout-control{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:4px;background:#111924}
+.layout-control button{display:flex;align-items:center;gap:5px;min-height:28px;padding:3px 8px;border-color:transparent;background:transparent;color:var(--muted);font-size:12px;white-space:nowrap}
+.layout-control button:hover{background:var(--panel-hover);color:var(--ink)}
+.layout-control button[aria-pressed="true"]{background:var(--accent-surface);color:var(--accent);border-color:#3d6275;font-weight:700}
+
+[data-category-tone] {
+ --category-ink:hsl(var(--category-hue) var(--category-saturation) 80%);
+ --category-stripe:hsl(var(--category-hue) var(--category-saturation) 63%);
+ --category-border:hsl(var(--category-hue) calc(var(--category-saturation) * .65) 29%);
+ --category-chip:hsl(var(--category-hue) calc(var(--category-saturation) * .6) 23%);
+ --category-background:hsl(var(--category-hue) calc(var(--category-saturation) * .38) 14%);
+}
+.category-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px;margin-top:12px}
+[data-layout="list"] .category-panels,.category-panels:has(>.section:only-child){grid-template-columns:minmax(0,1fr)}
+.section{min-width:0;border:1px solid var(--category-border);border-radius:6px;background:var(--panel)}
+.section-heading h3{margin:0;font-size:14px}
+.category-toggle{display:flex;width:100%;align-items:center;gap:9px;padding:9px 12px;background:var(--category-chip);border:0;border-radius:5px;color:var(--category-ink);font-weight:750;text-align:left}
+.category-toggle::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;margin-left:auto;transform:rotate(45deg)}
+.category-toggle[aria-expanded="false"]::after{transform:rotate(-45deg)}
+.section>.card-grid{padding:7px;grid-template-columns:minmax(0,1fr);gap:5px}
+[data-layout="board"] .section .card{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 8px;min-height:0;padding:7px 9px}
+[data-layout="board"] .section .card-top{grid-row:1/4;align-self:start}
+[data-layout="board"] .section .card-top>.muted{display:none}
+[data-layout="board"] .section .card strong,[data-layout="board"] .section .card-description,[data-layout="board"] .section .card-bottom{grid-column:2;margin:0}
+[data-layout="board"] .section .card-bottom{border:0;padding:0}
+.stack-line .card-grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.category-panels{grid-template-columns:minmax(0,1fr)}}
+.marker,.category-swatch{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--category-stripe);flex:none}
+.rail nav .category-swatch{margin:0 4px}
+.section-heading .count{padding:1px 5px;border-radius:3px;background:var(--category-chip);color:var(--category-ink)}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:10px 11px 9px;min-height:116px;text-align:left;overflow-wrap:anywhere;border-radius:4px;background:var(--category-background);border-color:var(--category-border);border-left:2px solid var(--category-stripe)}
+.card:hover{background:var(--category-chip);border-color:var(--category-stripe)}
+.card-top,.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rank{display:inline-flex;align-items:center;min-height:18px;padding:1px 5px;border-radius:3px;background:var(--category-chip);color:var(--category-ink);font:700 10px/1.4 var(--mono);white-space:nowrap}
+.rank.muted-rank{background:#283444;color:#c1cdda}
+.card strong{font-size:14px;line-height:1.35;margin:6px 0 3px}
+.card-description{margin:0 0 7px;color:var(--muted);font-size:12px;line-height:1.45}
+.card-bottom{border-top:1px solid var(--category-border);margin-top:auto;padding-top:6px;color:#b3c4d7;font-size:11px;line-height:1.35}
+.card-bottom .flag{color:var(--warning);font-weight:700}
+.card-top>.muted,.stack-line summary{color:var(--category-ink)}
+.stack-line{grid-column:1/-1}
+.stack-line summary{cursor:pointer;font-weight:700;margin-bottom:7px}
+.stack-line .card-grid{margin-bottom:4px}
+[data-layout="list"] .card-grid{grid-template-columns:minmax(0,1fr);gap:4px}
+[data-layout="list"] .card{display:grid;grid-template-columns:73px minmax(145px,1fr) minmax(150px,1.35fr) minmax(105px,.65fr);align-items:center;column-gap:12px;padding:7px 9px;min-height:48px}
+[data-layout="list"] .card strong,[data-layout="list"] .card-description{margin:0}
+[data-layout="list"] .card-bottom{border:0;margin:0;padding:0;flex-wrap:wrap;justify-content:flex-start;gap:3px 8px}
+[data-layout="list"] .card-top>.muted{display:none}
+
+.empty{padding:20px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.empty h3{margin:0 0 4px}
+.empty p{margin:0 0 10px}
+.empty p:last-child{margin-bottom:0}
+.list{display:grid;gap:7px;margin-top:12px}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:var(--panel);text-align:left;border:1px solid var(--line);border-radius:4px}
+.list-item p{margin:0}
+.list-item button{flex:none}
+.dialog-body .list{margin-top:0}
+.category-manager-toolbar{display:flex;justify-content:flex-end}
+.activity{list-style:none;padding:0;margin:0}
+.activity li{border-bottom:1px solid var(--line-soft);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 12px}
+.activity-description{overflow-wrap:anywhere}
+.activity-delete{min-height:28px;padding:3px 8px;background:transparent;color:var(--danger);font-size:12px}
+.activity-delete:hover{background:#462b31;border-color:#86545e}
+
+.trace-layout{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,1.55fr);align-items:start;gap:12px;margin-top:12px}
+.trace-index,.trace-detail{min-width:0;border:1px solid var(--line);border-radius:5px;background:var(--panel);overflow-wrap:anywhere}
+.trace-index{padding:12px}
+.trace-index h3{margin:0 0 9px;font-size:13px}
+.trace-items{display:grid;gap:5px}
+.trace-pick,.trace-card{display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;background:var(--input)}
+.trace-pick{justify-content:space-between;padding:8px 9px;font-size:13px}
+.trace-pick[aria-pressed="true"]{background:var(--accent-surface);border-color:#527e94;color:var(--accent)}
+.trace-pick .count{padding:1px 5px;border:1px solid #59788e;border-radius:3px;color:#d0e5f8}
+.trace-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:15px}
+.trace-header h3{margin:0;font-size:19px;line-height:1.3}
+.trace-header p{margin:4px 0 0}
+.trace-header button{flex:none}
+.trace-group{border-top:1px solid var(--line);padding:12px 15px}
+.trace-group h4{margin:0 0 8px;font-size:13px}
+.trace-group h4 .count{margin-left:4px}
+.trace-group p{margin:0}
+.trace-card{padding:7px 9px;border-color:var(--category-border);background:var(--category-background)}
+.trace-card:hover{background:var(--category-chip);border-color:var(--category-stripe)}
+.trace-card-copy{display:grid;flex:1;min-width:0}
+.trace-arrow{color:var(--category-ink)}
+.trace-concern{padding:8px 10px;border:1px solid #564938;border-left:2px solid var(--warning);border-radius:4px;background:#292726}
+.trace-concern button{margin-top:6px}
+
+dialog{border:1px solid #526781;padding:0;border-radius:6px;width:min(565px,calc(100% - 24px));max-height:calc(100% - 24px);background:#182331;color:var(--ink);box-shadow:0 18px 55px #070b13cb}
+dialog::backdrop{background:#080f18ac}
+.dialog-head,.dialog-body,.dialog-foot{padding:14px 18px}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
+.dialog-head h2{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.dialog-body{display:grid;gap:11px}
+.dialog-foot{border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.dialog-body label{display:grid;gap:3px;font-weight:700;min-width:0}
+.dialog-body label input,.dialog-body label textarea,.dialog-body label select{width:100%;font-weight:400}
+.dialog-body .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dialog-body details{padding:8px 0;border-top:1px solid var(--line)}
+.dialog-body summary{cursor:pointer;font-weight:700}
+.dialog-body details label{margin-top:7px}
+.dialog-body details p{margin:5px 0}
+.error{color:var(--danger);margin:0}
+.close{font-size:20px;line-height:20px;min-height:32px}
+.card-delete-trigger{margin-right:auto;color:var(--danger);border-color:#78494d}
+.card-delete-trigger:hover{color:#ffd3d1;background:#4a272b;border-color:#b07174}
+.card-delete-confirm{background:#ffc0be;border-color:#ffc0be;color:#412323;font-weight:750}
+.card-delete-confirm:hover{background:#ffd4d2;border-color:#ffd4d2}
+.delete-description p,.account-copy{margin:0;overflow-wrap:anywhere}
+.account-alternate{justify-self:start;margin-left:-11px;color:var(--accent)}
+.card-facts{display:grid;gap:8px 16px;grid-template-columns:auto minmax(0,1fr);margin:0}
+.card-facts dt{font-weight:700}
+.card-facts dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media(min-width:901px){
+ .top{height:84px}
+ .brand{width:clamp(272px,28vw,328px)}
+ .brand svg{max-height:none}
+ .shell{min-height:calc(100vh - 84px)}
+}
+@media(max-width:1080px){
+ .shell{grid-template-columns:198px minmax(0,1fr)}
+ main{padding:19px}
+ .rail{padding:16px 9px}
+ [data-layout="list"] .card{grid-template-columns:68px minmax(0,1fr) minmax(105px,.6fr);row-gap:3px}
+ [data-layout="list"] .card-top{grid-row:1/3}
+ [data-layout="list"] .card strong{grid-column:2}
+ [data-layout="list"] .card-description{grid-column:2;grid-row:2}
+ [data-layout="list"] .card-bottom{grid-column:3;grid-row:1/3}
+}
+@media(max-width:900px){
+ .account-name{max-width:76px}
+ .card-grid,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trace-layout{grid-template-columns:minmax(0,1fr)}
+ .trace-index .trace-items{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+@media(max-width:680px){
+ .top{padding:4px 12px 7px;height:auto;row-gap:2px}
+ .top-right{grid-row:2;grid-column:1/-1;gap:5px}
+ .top-right button{padding:4px 8px}
+ .account-name{max-width:90px}
+ .shell{display:block}
+ .rail{padding:8px 12px;border-right:0;border-bottom:1px solid var(--line)}
+ .project-controls{grid-template-columns:minmax(0,1fr) auto;margin-bottom:8px}
+ .rail-foot,.rail-section>.rail-label,.rail nav .count,.rail nav .nav-icon{display:none}
+ .rail nav{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+ .rail-section{min-width:0;margin:0}
+ .rail nav>.rail-section .rail-items,.rail-category-items{display:flex;min-width:0;gap:5px;overflow:auto}
+ .rail-library{display:flex;align-items:center;gap:7px;min-width:0}
+ .rail-category-items{flex:1}
+ .rail-category-items .rail-section,.rail-category-items .rail-items{display:contents}
+ .rail-category-heading{margin:0;flex:none}
+ .rail .rail-items button{width:auto;white-space:nowrap;flex:none;padding:5px 9px}
+ .rail nav [aria-current="page"]{border-left-color:transparent;border-bottom:2px solid var(--accent)}
+ main{padding:12px 12px 30px}
+ .hero{min-height:0;padding:15px 12px;align-items:flex-start;gap:8px}
+ .hero h1{font-size:28px}
+ .hero-art{inset-inline-start:20%}
+ .hero-art::before{right:-126px}
+ .hero p{font-size:12px}
+ .hero button{padding:4px 8px;font-size:12px}
+ .metrics{margin:8px 0 15px;gap:6px}
+ .metric{grid-template-columns:20px min-content minmax(0,1fr);padding:5px 6px;gap:5px;min-height:40px}
+ .metric strong{font-size:16px}
+ .metric .metric-icon{width:20px;height:20px;font-size:13px}
+ .metric .metric-label{font-size:11px}
+ .view-controls,.filters{flex:1 1 auto}
+ .filters input{flex:1 1 116px;width:116px;min-width:0}
+ .filters select{max-width:130px}
+ .card-grid{grid-template-columns:minmax(0,1fr)}
+ [data-layout="list"] .card{grid-template-columns:60px minmax(0,1fr)}
+ [data-layout="list"] .card-top{grid-row:1/4}
+ [data-layout="list"] .card-bottom{grid-column:2;grid-row:auto}
+ .trace-header{flex-wrap:wrap}
+ .activity li{grid-template-columns:minmax(0,1fr) auto}
+ .activity-meta{grid-column:1}
+ .activity-delete{grid-column:2;grid-row:1/3}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 184" role="img" aria-label="Waystage"><rect width="800" height="184" fill="#302f46"/><g transform="translate(15 0)"><polygon points="28,100 60,82 92,100 60,118" fill="#ffd877" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="28,100 60,118 60,143 28,125" fill="#f8913b" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="60,118 92,100 92,125 60,143" fill="#c85d44" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="61,81 93,63 125,81 93,99" fill="#ffd877" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="61,81 93,99 93,124 61,106" fill="#f8913b" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="93,99 125,81 125,106 93,124" fill="#c85d44" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="93,62 125,44 157,62 125,80" fill="#ffd877" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="93,62 125,80 125,105 93,87" fill="#f8913b" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="125,80 157,62 157,87 125,105" fill="#c85d44" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="61,119 93,101 125,119 93,137" fill="#ffd877" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="61,119 93,137 93,162 61,144" fill="#f8913b" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><polygon points="93,137 125,119 125,144 93,162" fill="#c85d44" stroke="#302a32" stroke-width="3" stroke-linejoin="round"/><path d="M123 60V19l35 6-12 8 11 9-34-5" fill="#e2493d" stroke="#302a32" stroke-width="4"/><path d="m27 72 9-5m4-9 13-8m-28 7 15-8" stroke="#302a32" stroke-width="3"/></g><g transform="translate(202 52) scale(7)" shape-rendering="crispEdges"><defs><path id="tile" d="M0 0h2v1h-2zM6 0h2v1h-2zM0 1h2v1h-2zM6 1h2v1h-2zM0 2h2v1h-2zM6 2h2v1h-2zM0 3h2v1h-2zM6 3h2v1h-2zM0 4h2v1h-2zM3 4h2v1h-2zM6 4h2v1h-2zM0 5h2v1h-2zM3 5h2v1h-2zM6 5h2v1h-2zM0 6h2v1h-2zM3 6h2v1h-2zM6 6h2v1h-2zM0 7h8v1h-8zM1 8h2v1h-2zM5 8h2v1h-2zM1 9h2v1h-2zM5 9h2v1h-2zM12 0h4v1h-4zM11 1h6v1h-6zM10 2h3v1h-3zM15 2h3v1h-3zM10 3h2v1h-2zM16 3h2v1h-2zM10 4h2v1h-2zM16 4h2v1h-2zM10 5h8v1h-8zM10 6h8v1h-8zM10 7h2v1h-2zM16 7h2v1h-2zM10 8h2v1h-2zM16 8h2v1h-2zM10 9h2v1h-2zM16 9h2v1h-2zM20 0h2v1h-2zM26 0h2v1h-2zM20 1h2v1h-2zM26 1h2v1h-2zM20 2h2v1h-2zM26 2h2v1h-2zM21 3h2v1h-2zM25 3h2v1h-2zM22 4h4v1h-4zM23 5h2v1h-2zM23 6h2v1h-2zM23 7h2v1h-2zM23 8h2v1h-2zM23 9h2v1h-2zM31 0h7v1h-7zM30 1h8v1h-8zM30 2h2v1h-2zM30 3h2v1h-2zM31 4h5v1h-5zM32 5h5v1h-5zM36 6h2v1h-2zM36 7h2v1h-2zM30 8h8v1h-8zM30 9h7v1h-7zM40 0h8v1h-8zM40 1h8v1h-8zM43 2h2v1h-2zM43 3h2v1h-2zM43 4h2v1h-2zM43 5h2v1h-2zM43 6h2v1h-2zM43 7h2v1h-2zM43 8h2v1h-2zM43 9h2v1h-2zM52 0h4v1h-4zM51 1h6v1h-6zM50 2h3v1h-3zM55 2h3v1h-3zM50 3h2v1h-2zM56 3h2v1h-2zM50 4h2v1h-2zM56 4h2v1h-2zM50 5h8v1h-8zM50 6h8v1h-8zM50 7h2v1h-2zM56 7h2v1h-2zM50 8h2v1h-2zM56 8h2v1h-2zM50 9h2v1h-2zM56 9h2v1h-2zM61 0h6v1h-6zM60 1h8v1h-8zM60 2h2v1h-2zM60 3h2v1h-2zM60 4h2v1h-2zM64 4h4v1h-4zM60 5h2v1h-2zM64 5h4v1h-4zM60 6h2v1h-2zM66 6h2v1h-2zM60 7h2v1h-2zM66 7h2v1h-2zM60 8h8v1h-8zM61 9h6v1h-6zM70 0h8v1h-8zM70 1h8v1h-8zM70 2h2v1h-2zM70 3h2v1h-2zM70 4h6v1h-6zM70 5h6v1h-6zM70 6h2v1h-2zM70 7h2v1h-2zM70 8h8v1h-8zM70 9h8v1h-8z"/></defs><use href="#tile" transform="translate(1 1)" fill="#a65532"/><use href="#tile" transform="translate(0 0)" fill="#fcc860"/></g></svg></div>
+ <div class="top-right"><button id="export-button">Export</button><button type="button" class="account-button" id="account-button" data-action="account" aria-haspopup="dialog" hidden><span class="account-initial" id="account-initial" aria-hidden="true"></span><span class="account-name" id="account-name"></span></button></div>
+</header>
+<div class="shell" id="shell">
+ <aside class="rail" id="rail">
+  <div class="project-controls">
+   <div class="project-picker" id="project-picker">
+    <button class="project-trigger" type="button" id="project-trigger" data-action="project-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="project-menu"><span class="project-trigger-name" id="project-trigger-name"></span><span class="project-chevron" aria-hidden="true"></span></button>
+    <div class="project-menu" id="project-menu" role="menu" aria-label="Switch project" hidden></div>
+   </div>
+   <button type="button" data-action="new-project" id="new-project-button" hidden>＋ New project</button>
+  </div>
+  <nav id="nav" aria-label="Board navigation"></nav>
+  <div class="rail-foot small">Edits are stored in this browser.</div>
+ </aside>
+ <main>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <div class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow" id="board-mode">Game design workshop</div><h1 id="project-name"></h1><p id="project-concept"></p></div><button class="primary" id="board-action" data-action="account" aria-haspopup="dialog">Sign in to edit</button></div>
+  <div class="metrics" id="metrics" aria-label="Board overview"></div>
+  <div id="view"></div>
+ </main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+ <form id="dialog-form">
+  <header class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="quiet close" data-action="close" aria-label="Close">×</button></header>
+  <div class="dialog-body" id="dialog-body"></div>
+  <footer class="dialog-foot"><button type="button" class="card-delete-trigger" id="delete-card-button" data-action="confirm-delete-card" hidden>Delete card</button><button type="button" id="dialog-cancel" data-action="close">Cancel</button><button class="primary" id="submit-button">Save</button></footer>
+ </form>
+ <form id="delete-card-form" hidden>
+  <header class="dialog-head"><h2 id="delete-card-title">Delete card?</h2><button type="button" class="quiet close" data-action="cancel-delete-card" aria-label="Back to edit card">×</button></header>
+  <div class="dialog-body delete-description">
+   <p id="delete-card-summary"></p>
+   <p class="muted" id="delete-card-references" hidden></p>
+  </div>
+  <footer class="dialog-foot"><button type="button" id="cancel-delete-card" data-action="cancel-delete-card">Cancel</button><button class="card-delete-confirm" type="submit">Delete card</button></footer>
+ </form>
+</dialog>
+<script>
+"use strict";
+const categories = ["Creative Promises","Design Values","Cultural Values","Interaction Paradigms","Required Features","Desired Features","Wishlist Features","Boilerplate Features"];
+const defaultHues = [211,271,331,175,145,41,18,223];
+const statusKeys = {active:"Active",fog:"Foggy Notions",corn:"Cornfield"};
+const seed = [
+ ["p1","Make rescue feel like teamwork",0,1,"Every rescue should give both players a meaningful job.","Promise"],
+ ["p2","Let the coast set the pace",0,2,"Weather and tides change the plan while the crew is still on the water.","Promise"],
+ ["p3","Keep every loss legible",0,3,"Players can trace a failed rescue to a decision they could revisit.","Promise"],
+ ["r1","Crew role handoffs",4,1,"Swap helm and deck duties without breaking the flow of a rescue.","p1"],
+ ["r2","Readable tide windows",4,1,"Use shoreline cues and the tide chart to show when a route will close.","p2"],
+ ["r3","Rescue debrief",4,2,"Replay the critical decisions that shaped the outcome.","p3"],
+ ["v1","A second chance is earned",1,1,"Give crews a costly way to recover from a bad call.","p3"],
+ ["v2","Respect the working coast",2,null,"Treat local expertise as part of the world's design.",""],
+ ["i1","Point and acknowledge",3,1,"Mark a hazard and let a crewmate confirm they saw it.","p1"],
+ ["d1","Distress flare variants",5,null,"Tell a few kinds of emergencies apart at a distance.","p2"],
+ ["w1","Rival rescue crews",6,null,"Explore whether friendly competition fits the tone of a rescue.",""],
+ ["b1","Remappable controls",7,1,"Support alternate keyboard and controller bindings.",""],
+ ["f1","The harbor remembers",5,null,"Crews might leave a lasting mark on the harbor.","","fog","What lasting change would affect the next rescue?"],
+ ["c1","Open-ocean combat",6,null,"An armed encounter far from shore.","","corn","Combat would pull attention away from rescue and coordination."]
+];
+const sample = {
+ cards:seed.map(([id,title,category,rank,description,promise,status="active",reason=""])=>({
+   id,title,category:categories[category],rank,description,definition:"",notes:"",promises:promise && promise !== "Promise" ? [promise] : [],status,reason,stack:"",source:"",createdBy:"Workshop editor",updatedBy:"Workshop editor"
+ })),
+ categories:[0,4,1,2,3,5,6,7].map(index=>({name:categories[index],hue:defaultHues[index],archived:false})),
+ conflicts:[{id:"x1",left:"r1",right:"i1",kind:"Conflict",note:"If handoffs interrupt hazard acknowledgements, crews could miss a time-critical call.",resolved:false},{id:"x2",left:"r2",right:"r3",kind:"Mixed message",note:"The debrief should explain tides using the same cues players saw during the rescue.",resolved:false}],
+ reviews:[], history:[{when:"",description:"Sample board created"}]
+};
+const legacyKey="big-board-tidewatch-v1";
+const workspaceKey="big-board-workspace-v1";
+const accountsKey="big-board-accounts-v1";
+const sessionKey="big-board-session-v1";
+const layoutKey="big-board-layout-v1";
+const sampleId="sample-tidewatch";
+const leadRoles=["Game Director","Project Lead","Game Director and Project Lead"];
+const $ = id => document.getElementById(id);
+const html = value => String(value ?? "").replace(/[&<>"']/g, char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
+const opt = (value,label,selected) => '<option value="'+html(value)+'"'+(String(value)===String(selected)?" selected":"")+'>'+html(label)+'</option>';
+const field = (label,name,value="",attrs="") => '<label>'+html(label)+'<input name="'+name+'" value="'+html(value)+'" '+attrs+'></label>';
+const area = (label,name,value="") => '<label>'+html(label)+'<textarea name="'+name+'" rows="2">'+html(value)+'</textarea></label>';
+const select = (label,name,options,attrs="") => '<label>'+html(label)+'<select name="'+name+'" aria-label="'+html(label)+'" '+attrs+'>'+options+'</select></label>';
+const id = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)+Math.random().toString(36).slice(2);
+const activeCards = () => state.cards.filter(card=>card.status==="active");
+const promises = () => state.cards.filter(card=>card.category===categories[0]);
+const cardById = key => state.cards.find(card=>card.id===key);
+const labelFor = key => cardById(key)?.title ?? "Unavailable card";
+const button = (label,action,value="",css="") => '<button type="button" class="'+css+'" data-action="'+action+'" data-value="'+html(value)+'">'+label+'</button>';
+const previousWorkspaceKey=lead=>workspaceKey+":"+lead.id;
+let account=null, workspace, project, state, storedWorkspaceText;
+const actorName=()=>account?.name??"Workshop editor";
+let route="board", query="", statusFilter="", saveDialog, opener, editingCardId;
+let cardLayout="board", selectedPromiseId="";
+try {
+ if(localStorage.getItem(layoutKey)==="list") cardLayout="list";
+} catch(error) {
+ // The board can still be browsed when browser storage is unavailable.
+}
+const isBoard = board => board && ["cards","categories","conflicts","reviews","history"].every(name=>Array.isArray(board[name]));
+function parseWorkspace(cached) {
+ if(!cached) return null;
+ const saved=JSON.parse(cached);
+ if(!Array.isArray(saved?.projects) || !saved.projects.every(item=>
+  typeof item?.id==="string" && typeof item.name==="string" && typeof item.concept==="string" && isBoard(item.board)
+ )) throw new Error("Invalid workspace");
+ return saved;
+}
+function loadWorkspace() {
+ const starter={id:sampleId,name:"Tidewatch",concept:"A co-op rescue game set on a storm-battered coast.",board:structuredClone(sample)};
+ workspace={activeId:starter.id,projects:[starter]};
+ try {
+  storedWorkspaceText=localStorage.getItem(workspaceKey);
+  const saved=parseWorkspace(storedWorkspaceText);
+  if(saved) workspace=saved;
+  else {
+   const legacy=localStorage.getItem(legacyKey);
+   if(legacy){
+    const board=JSON.parse(legacy);
+    if(!isBoard(board)) throw new Error("Invalid board");
+    starter.board=board;
+   }
+  }
+ } catch(error) {
+  showNotice("The saved workspace could not be opened. You can use the sample board and export edits from this session.");
+ }
+ workspace.projects.forEach(item=>restoreCategoryColors(item.board));
+ openProject(workspace.projects.find(item=>item.id===workspace.activeId)??workspace.projects[0]);
+}
+function nextCategoryHue(board=state) {
+ const hues=board.categories.map(item=>item.hue).filter(Number.isInteger).sort((a,b)=>a-b);
+ if(!hues.length) return defaultHues[0];
+ let widestGap=0;
+ let midpoint=hues[0];
+ hues.forEach((hue,index)=>{
+  const gap=(hues[index+1]??hues[0]+360)-hue;
+  if(gap>widestGap){widestGap=gap;midpoint=Math.round(hue+gap/2)%360;}
+ });
+ return midpoint;
+}
+function restoreCategoryColors(board) {
+ // Older saved boards used category names without storing their colors.
+ for(const category of board.categories) {
+  if(!Number.isInteger(category.hue)) category.hue=defaultHues[categories.indexOf(category.name)];
+ }
+ for(const category of board.categories) {
+  if(!Number.isInteger(category.hue)) category.hue=nextCategoryHue(board);
+ }
+}
+function categoryTone(name) {
+ const hue=state.categories.find(item=>item.name===name)?.hue??defaultHues[0];
+ const saturation=hue===223?24:64;
+ return ' data-category-tone style="--category-hue:'+hue+';--category-saturation:'+saturation+'%"';
+}
+function showNotice(message) {
+ $("notice").textContent=message;
+ $("notice").hidden=!message;
+}
+function writeWorkspace(next) {
+ if(localStorage.getItem(workspaceKey)!==storedWorkspaceText){
+  return "Another tab updated the workspace. Export any unsaved boards before reloading this file.";
+ }
+ const serialized=JSON.stringify(next);
+ localStorage.setItem(workspaceKey,serialized);
+ storedWorkspaceText=serialized;
+}
+function saveWorkspace(message="") {
+ try {
+  showNotice(writeWorkspace(workspace)??message);
+ } catch(error) {
+  showNotice("Browser storage could not save the workspace. Export any boards you changed to keep a copy.");
+ }
+}
+function persist(description) {
+ state.history.unshift({when:new Date().toISOString(),description,actor:actorName()});
+ saveWorkspace(description+" · Saved on this device");
+ render();
+}
+const collapsedCategories=new Set();
+function openProject(next) {
+ collapsedCategories.clear();
+ project=next??null;
+ state=project?.board??null;
+ workspace.activeId=project?.id??null;
+ route="board";
+ query=statusFilter="";
+ selectedPromiseId="";
+}
+function showProjectMenu(open,focusIndex) {
+ $("project-menu").hidden=!open;
+ $("project-trigger").setAttribute("aria-expanded",String(open));
+ if(!open) return;
+ const items=Array.from($("project-menu").children);
+ const target=focusIndex===-1?items.at(-1):items[focusIndex]??items.find(item=>item.getAttribute("aria-checked")==="true");
+ target?.focus();
+}
+function chooseProject(projectId) {
+ const next=workspace.projects.find(item=>item.id===projectId);
+ showProjectMenu(false);
+ if(next && next!==project) {
+  openProject(next);
+  if(account) saveWorkspace();
+  render();
+ }
+ $("project-trigger").focus();
+}
+const boardRoutes={board:["◫","All cards"],links:["⌘","Design links"],unranked:["≡","Unranked"],conflicts:["◇","Open conflicts"],reviews:["✓","Promise reviews"],history:["◷","Activity"],fog:["≈","Foggy Notions"],corn:["↳","Cornfield"]};
+function render() {
+ document.title=project?"Waystage · "+project.name:"Waystage";
+ $("account-button").hidden=!account;
+ $("account-name").textContent=account?.name??"";
+ $("account-initial").textContent=account?Array.from(account.name)[0].toUpperCase():"";
+ if(account) $("account-button").setAttribute("aria-label","Account for "+account.name);
+ $("new-project-button").hidden=!account;
+ $("board-mode").textContent=account?"Game design workshop":"Read-only workshop";
+ $("board-action").textContent=account?(project?"＋ New card":"＋ New project"):"Sign in to edit";
+ $("board-action").dataset.action=account?(project?"new":"new-project"):"account";
+ $("shell").classList.toggle("no-projects",!project);
+ $("rail").hidden=!project;
+ $("export-button").hidden=!project;
+ $("metrics").hidden=!project;
+ if(!project){
+  showProjectMenu(false);
+  $("project-menu").innerHTML="";
+  $("nav").innerHTML="";
+  $("metrics").innerHTML="";
+  $("view").innerHTML="";
+  $("project-name").textContent="No projects yet";
+  $("project-concept").textContent=account?"Create a project to start a design board.":"A workshop lead can sign in to create a project.";
+  $("project-concept").hidden=false;
+  return;
+ }
+ $("project-trigger-name").textContent=project.name;
+ $("project-trigger").setAttribute("aria-label","Switch project: "+project.name);
+ $("project-menu").innerHTML=workspace.projects.map(item=>
+  '<button class="project-option" type="button" role="menuitemradio" tabindex="-1" aria-checked="'+(item.id===project.id)+'" data-action="choose-project" data-value="'+html(item.id)+'"><span>'+html(item.name)+'</span>'+(item.id===project.id?'<span aria-hidden="true">✓</span>':'')+'</button>'
+ ).join("")+(account?'<button type="button" class="project-option project-delete" role="menuitem" tabindex="-1" data-action="delete-project" aria-haspopup="dialog">Delete project…</button>':"");
+ $("project-name").textContent=project.name;
+ $("project-concept").textContent=project.concept;
+ $("project-concept").hidden=!project.concept;
+ const counts={
+  board:state.cards.length,unranked:activeCards().filter(card=>card.rank===null).length,
+  conflicts:state.conflicts.filter(item=>!item.resolved).length,
+  fog:state.cards.filter(card=>card.status==="fog").length,corn:state.cards.filter(card=>card.status==="corn").length
+ };
+ const navButton=(icon,label,target,count,tone="")=>'<button type="button" data-action="nav" data-value="'+html(target)+'"'+(route===target?' aria-current="page"':'')+tone+'>'+(tone?'<span class="category-swatch" aria-hidden="true"></span>':'<span class="nav-icon" aria-hidden="true">'+icon+'</span>')+'<span class="nav-text">'+html(label)+'</span>'+(count===undefined?"":'<span class="count">'+count+'</span>')+'</button>';
+ function navSection(title,entries) {return '<div class="rail-section"><div class="rail-label eyebrow">'+title+'</div><div class="rail-items">'+entries.join("")+'</div></div>';}
+ const routeLink = key => navButton(...boardRoutes[key],key,counts[key]);
+ const categoryLinks=state.categories.filter(item=>!item.archived).map(item=>navButton("",item.name,"category:"+item.name,activeCards().filter(card=>card.category===item.name).length,categoryTone(item.name))).join("");
+ const categoryEdit=account?'<button class="category-edit" type="button" data-action="manage-categories" aria-label="Edit categories" aria-haspopup="dialog">Edit</button>':"";
+ $("nav").innerHTML=
+  navSection("Workshop",["board","links","reviews","history"].map(routeLink))+
+  '<div class="rail-library"><div class="rail-category-heading"><h2 class="rail-label eyebrow">Categories</h2>'+categoryEdit+'</div>'+
+  '<div class="rail-category-items"><div class="rail-section rail-items">'+categoryLinks+'</div>'+
+  navSection("Set aside",["fog","corn"].map(routeLink))+'</div></div>';
+ $("metrics").innerHTML=["unranked","conflicts","fog","corn"].map(key=>{
+  const current=route===key && (key==="unranked" || key==="conflicts")?' aria-current="page"':"";
+  return '<button class="metric" data-action="nav" data-value="'+key+'"'+current+'><span class="metric-icon" aria-hidden="true">'+boardRoutes[key][0]+'</span><strong>'+counts[key]+'</strong><span class="metric-label">'+boardRoutes[key][1]+'</span></button>';
+ }).join("");
+ const category=route.startsWith("category:")?route.slice(9):"";
+ const title=category || boardRoutes[route][1];
+ const searchable=route==="board" || !!category || ["unranked","fog","corn"].includes(route);
+ const filters=searchable ? '<div class="filters"><input type="search" id="query" placeholder="Search cards…" aria-label="Search cards by title" value="'+html(query)+'">'+
+  (route==="board"?'<select id="status-filter" aria-label="Filter by status">'+opt("","All statuses",statusFilter)+Object.entries(statusKeys).map(([key,label])=>opt(key,label,statusFilter)).join("")+'</select>':'')+
+  '</div>' : "";
+ const layoutControl=searchable?'<div class="layout-control" role="group" aria-label="Card layout">'+
+  [["board","◫","Board"],["list","≡","List"]].map(([value,icon,label])=>
+   '<button type="button" data-action="layout" data-value="'+value+'" aria-pressed="'+(cardLayout===value)+'"><span aria-hidden="true">'+icon+'</span>'+label+'</button>'
+  ).join("")+'</div>':"";
+ const extras=!account?"":route==="conflicts"?button("Record concern","conflict","","primary"):route==="reviews"?button("Record review","review","","primary"):"";
+ $("view").innerHTML='<div class="head"><h2'+(route==="history"?' tabindex="-1"':"")+'>'+html(title)+'</h2><div class="view-controls">'+filters+layoutControl+extras+'</div></div><div id="results"></div>';
+ renderResults();
+}
+function empty(title,copy,action="") {
+ return '<div class="empty"><h3>'+html(title)+'</h3><p class="muted">'+html(copy)+'</p>'+action+'</div>';
+}
+function cardMarkup(card) {
+ const links=card.promises.length;
+ const supporting=state.cards.filter(other=>other.promises.includes(card.id)).length;
+ const concern=state.conflicts.some(item=>!item.resolved && (item.left===card.id||item.right===card.id));
+ const footer=card.status!=="active"?statusKeys[card.status]:card.category===categories[0]?supporting+" supporting "+(supporting===1?"card":"cards"):links?links+" linked "+(links===1?"promise":"promises"):"";
+ return '<button class="card" data-action="edit" data-value="'+html(card.id)+'"'+categoryTone(card.category)+'><span class="card-top"><span class="rank'+(card.rank===null?' muted-rank':'')+'">'+(card.rank===null?"Unranked":"Rank "+card.rank)+'</span><span class="muted" aria-hidden="true">↗</span></span><strong>'+html(card.title)+'</strong><span class="card-description">'+html(card.description || card.definition)+'</span><span class="card-bottom"><span>'+html(footer)+'</span>'+(concern?'<span class="flag">◇ Open concern</span>':'')+'</span></button>';
+}
+function designLinksMarkup() {
+ const allPromises=promises().sort((left,right)=>(left.rank??Infinity)-(right.rank??Infinity));
+ if(!allPromises.length) return empty("No creative promises yet","Design links appear here once a Creative Promise is on the board.");
+ const promise=allPromises.find(card=>card.id===selectedPromiseId)??allPromises[0];
+ selectedPromiseId=promise.id;
+
+ const linked=state.cards.filter(card=>card.promises.includes(promise.id));
+ const tracedIds=new Set([promise.id,...linked.map(card=>card.id)]);
+ const concerns=state.conflicts.filter(item=>!item.resolved && (tracedIds.has(item.left) || tracedIds.has(item.right)));
+ const latestReview=state.reviews.filter(item=>item.promise===promise.id).sort((left,right)=>right.date.localeCompare(left.date))[0];
+ const index=allPromises.map(card=>{
+  const count=state.cards.filter(other=>other.promises.includes(card.id)).length;
+  return '<button type="button" class="trace-pick" data-action="trace-promise" data-value="'+html(card.id)+'" aria-pressed="'+(card.id===promise.id)+'" aria-controls="trace-detail">'+
+   '<strong>'+html(card.title)+'</strong><span class="count">'+count+'</span></button>';
+ }).join("");
+ const linkedEntries=linked.map(card=>
+  '<button type="button" class="trace-card" data-action="edit" data-value="'+html(card.id)+'"'+categoryTone(card.category)+'>'+
+   '<span class="marker" aria-hidden="true"></span><span class="trace-card-copy"><strong>'+html(card.title)+'</strong><span class="small muted">'+html(card.category)+' · '+html(statusKeys[card.status])+'</span></span><span class="trace-arrow" aria-hidden="true">↗</span></button>'
+ ).join("");
+ const concernEntries=concerns.map(item=>
+  '<div class="trace-concern"><strong>'+html(labelFor(item.left)+" / "+labelFor(item.right))+'</strong><p class="small muted">'+html(item.kind+" · "+item.note)+'</p>'+
+   (account?button("Open concern","conflict",item.id):"")+'</div>'
+ ).join("");
+ return '<div class="trace-layout"><section class="trace-index"><h3>Creative promises</h3><div class="trace-items">'+index+'</div></section>'+
+  '<section class="trace-detail" id="trace-detail" aria-labelledby="trace-title"><div class="trace-header"><div><h3 id="trace-title">'+html(promise.title)+'</h3>'+
+  (promise.description?'<p class="muted">'+html(promise.description)+'</p>':"")+'</div>'+button("Open promise","edit",promise.id)+'</div>'+
+  '<div class="trace-group"><h4>Supporting cards <span class="count">'+linked.length+'</span></h4>'+
+  (linked.length?'<div class="trace-items">'+linkedEntries+'</div>':'<p class="muted">No supporting cards are linked to this promise.</p>')+'</div>'+
+  '<div class="trace-group"><h4>Open concerns <span class="count">'+concerns.length+'</span></h4>'+
+  (concerns.length?'<div class="trace-items">'+concernEntries+'</div>':'<p class="muted">No open concerns on this promise or its supporting cards.</p>')+'</div>'+
+  (latestReview?'<div class="trace-group"><h4>Latest review</h4><p>'+html(latestReview.outcome+" · "+latestReview.date)+'</p>'+
+    (latestReview.notes?'<p class="muted">'+html(latestReview.notes)+'</p>':"")+'</div>':"")+
+  '</section></div>';
+}
+function renderResults() {
+ const target=$("results");
+ target.dataset.layout=cardLayout;
+ if(route==="links") {
+  target.innerHTML=designLinksMarkup();
+  return;
+ }
+ if(route==="conflicts") {
+  target.innerHTML=state.conflicts.length?'<div class="list">'+state.conflicts.map(item=>'<div class="list-item"><div><strong>'+html(labelFor(item.left)+" / "+labelFor(item.right))+'</strong><p class="small muted">'+html(item.kind+" · "+(item.resolved?"Resolved":"Open"))+'</p><p>'+html(item.note)+'</p></div>'+(account?button("Open","conflict",item.id):"")+'</div>').join("")+'</div>':empty("No concerns recorded",account?"Record a conflict or mixed message between two design cards.":"Concerns recorded by a workshop lead will appear here.");
+  return;
+ }
+ if(route==="reviews") {
+  target.innerHTML=state.reviews.length?'<div class="list">'+state.reviews.map(item=>'<div class="list-item"><div><strong>'+html(labelFor(item.promise))+'</strong><p class="small muted">'+html(item.date+" · "+item.outcome)+'</p><p>'+html(item.notes)+'</p></div>'+button("View promise","edit",item.promise)+'</div>').join("")+'</div>':empty("No reviews recorded",account?"Review a Creative Promise against the current design and record what the team found.":"Reviews recorded by a workshop lead will appear here.");
+  return;
+ }
+ if(route==="history") {
+  target.innerHTML=state.history.length?'<ol class="activity">'+state.history.map((item,index)=>{
+   const time=item.when?new Date(item.when).toLocaleString():"Sample data";
+   const details=item.actor?item.actor+" · "+time:time;
+   const remove=account?'<button class="activity-delete" type="button" aria-haspopup="dialog" data-action="delete-activity" data-value="'+index+'" aria-label="Delete activity: '+html(item.description)+'">Delete</button>':"";
+   return '<li><span class="activity-description">'+html(item.description)+'</span><span class="activity-meta small muted">'+html(details)+'</span>'+remove+'</li>';
+  }).join("")+'</ol>':empty("No activity yet","Board changes will appear here.");
+  return;
+ }
+ const category=route.startsWith("category:")?route.slice(9):"";
+ const needle=query.trim().toLocaleLowerCase();
+ let cards=state.cards.filter(card=>
+  (!category || card.category===category) &&
+  (route==="fog" || route==="corn" ? card.status===route : route==="unranked" ? card.status==="active" && card.rank===null : route==="board" || card.status==="active") &&
+  (!statusFilter || card.status===statusFilter) &&
+  card.title.toLocaleLowerCase().includes(needle)
+ );
+ if(!cards.length) {
+  const setAside=route==="fog" || route==="corn";
+  const guidance=!account?"Cards entered by a workshop lead will appear here.":setAside?"Set a card’s status to move it here.":"Add a card to capture a design idea.";
+  target.innerHTML=(needle || statusFilter)?empty("No matching cards","Try broadening your search or clearing the filters.",button("Clear filters","clear")):empty("No cards here yet",guidance,account&&!setAside?button("New card","new","","primary"):"");
+  return;
+ }
+ const groups=state.categories.map(item=>item.name).filter(name=>cards.some(card=>card.category===name));
+ target.innerHTML='<div class="category-panels">'+groups.map((name,index)=>{
+  const group=cards.filter(card=>card.category===name).sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity));
+  const renderedStacks=new Set();
+  const items=group.map(card=>{
+   if(!card.stack) return cardMarkup(card);
+   if(renderedStacks.has(card.stack)) return "";
+   renderedStacks.add(card.stack);
+   const members=group.filter(other=>other.stack===card.stack);
+   return '<details class="stack-line"><summary>'+html(card.stack)+' · '+members.length+' '+(members.length===1?"card":"cards")+'</summary><div class="card-grid">'+members.map(cardMarkup).join("")+'</div></details>';
+  }).join("");
+  const panelKey=JSON.stringify([route,query,statusFilter,name]);
+  const expanded=!collapsedCategories.has(panelKey);
+  const panelId="category-cards-"+index;
+  return '<section class="section"'+categoryTone(name)+'><div class="section-heading"><h3><button type="button" class="category-toggle" data-action="toggle-category" data-value="'+html(panelKey)+'" aria-expanded="'+expanded+'" aria-controls="'+panelId+'"><span class="marker" aria-hidden="true"></span><span class="category-title">'+html(name)+'</span><span class="count">'+group.length+'</span></button></h3></div><div class="card-grid" id="'+panelId+'"'+(expanded?'':' hidden')+'>'+items+'</div></section>';
+ }).join("")+'</div>';
+}
+function openDialog(title,body,submit,onSave,cardId) {
+ const alreadyOpen=$("dialog").open;
+ if(!alreadyOpen) opener=document.activeElement;
+ editingCardId=cardId;
+ $("dialog-form").hidden=false;
+ $("delete-card-form").hidden=true;
+ $("delete-card-button").hidden=!editingCardId;
+ $("dialog").setAttribute("aria-labelledby","dialog-title");
+ $("dialog").removeAttribute("aria-describedby");
+ $("dialog-title").textContent=title;
+ $("dialog-body").innerHTML=body+'<p class="error" id="form-error" role="alert" hidden></p>';
+ $("submit-button").textContent=submit??"";
+ $("submit-button").hidden=!submit;
+ $("dialog-cancel").textContent=submit?"Cancel":"Close";
+ $("dialog-cancel").dataset.action="close";
+ $("dialog-cancel").dataset.value="";
+ $("submit-button").disabled=false;
+ $("submit-button").classList.remove("card-delete-confirm");
+ saveDialog=onSave;
+ if(alreadyOpen) $("dialog-body").querySelector("[autofocus]")?.focus();
+ else $("dialog").showModal();
+}
+function closeDialog() {
+ $("dialog").close();
+}
+function readAccounts() {
+ const accounts=JSON.parse(localStorage.getItem(accountsKey)??"[]");
+ if(!Array.isArray(accounts) || !accounts.every(item=>["id","name","salt","verifier"].every(key=>typeof item?.[key]==="string"))) {
+  throw new Error("Invalid account storage");
+ }
+ return accounts;
+}
+function restoreAccount() {
+ try {
+  const signedInId=sessionStorage.getItem(sessionKey);
+  return signedInId?readAccounts().find(item=>item.id===signedInId && leadRoles.includes(item.role))??null:null;
+ } catch(error) {
+  return null;
+ }
+}
+async function passwordVerifier(password,salt) {
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+ const params={name:"PBKDF2",hash:"SHA-256",iterations:600000,salt:Uint8Array.from(atob(salt),char=>char.charCodeAt(0))};
+ const hash=await crypto.subtle.deriveBits(params,key,256);
+ return btoa(String.fromCharCode(...new Uint8Array(hash)));
+}
+function changeAccount(next) {
+ try {
+  if(next) sessionStorage.setItem(sessionKey,next.id);
+  else sessionStorage.removeItem(sessionKey);
+ } catch(error) {
+  return "The browser could not update this tab’s session. Allow site storage and try again.";
+ }
+ account=next;
+ closeDialog();
+ showNotice(next?"Signed in as "+next.name+" · "+next.role:"Signed out. The workshop is read-only.");
+ render();
+}
+function leadRoleField() {
+ return select("Workshop role","role",opt("","Choose a role")+leadRoles.map(role=>opt(role,role)).join(""),"required");
+}
+function assignLeadRole(existing) {
+ openDialog("Choose your workshop role",'<p class="account-copy muted">Choose how you maintain the local workshop.</p>'+leadRoleField(),
+  "Continue",form=>{
+   const role=form.get("role");
+   if(!leadRoles.includes(role)) return "Choose a workshop role.";
+   const next={...existing,role};
+   localStorage.setItem(accountsKey,JSON.stringify(readAccounts().map(item=>item.id===next.id?next:item)));
+   return changeAccount(next);
+  });
+ $("dialog-body").querySelector("select").focus();
+}
+function hasPreviousProjects() {
+ if(!account || workspace.importedLeadIds?.includes(account.id)) return false;
+ try {return Boolean(localStorage.getItem(previousWorkspaceKey(account)));}
+ catch(error) {return false;}
+}
+function importPreviousProjects() {
+ if(!hasPreviousProjects()) return;
+ openDialog("Import previous projects",'<p class="account-copy">Copy projects from your previous account workspace into the shared local workshop. Projects with different edits are added as separate copies.</p>',
+  "Import projects",()=>{
+   const previous=parseWorkspace(localStorage.getItem(previousWorkspaceKey(account)));
+   if(!previous) return "The previous workspace could not be found.";
+   const projects=[...workspace.projects];
+   let added=0;
+   for(const incoming of previous.projects) {
+    restoreCategoryColors(incoming.board);
+    const existing=projects.find(item=>item.id===incoming.id);
+    if(existing && JSON.stringify(existing)===JSON.stringify(incoming)) continue;
+    const nameTaken=projects.some(item=>item.name.toLowerCase()===incoming.name.toLowerCase());
+    projects.push({...incoming,id:existing?id():incoming.id,name:nameTaken?incoming.name+" (previous copy)":incoming.name});
+    added++;
+   }
+   const active=project??projects.find(item=>item.id===previous.activeId)??projects[0]??null;
+   const next={...workspace,projects,activeId:active?.id??null,importedLeadIds:[...(workspace.importedLeadIds??[]),account.id]};
+   const error=writeWorkspace(next);
+   if(error) return error;
+   workspace=next;
+   if(!project) openProject(active);
+   closeDialog();
+   showNotice(added?"Imported "+added+" "+(added===1?"project":"projects")+" into the local workshop.":"Your previous projects are already in the local workshop.");
+   render();
+  });
+}
+function showAccount(create=false,username="") {
+ if(account && !create){
+  openDialog("Account",'<p class="account-copy">Signed in as <strong>'+html(account.name)+'</strong> · '+html(account.role)+'</p>'+
+   '<p class="account-copy muted">Lead accounts maintain the same workshop on this browser.</p>'+
+   button("Add lead account","register","","quiet account-alternate")+
+   (hasPreviousProjects()?button("Import previous projects","import-projects","","quiet account-alternate"):""),
+   "Sign out",()=>changeAccount(null));
+  return;
+ }
+ let accounts;
+ try {accounts=readAccounts();}
+ catch(error) {
+  openDialog("Lead accounts",'<p class="account-copy">The browser could not open local account storage.</p>',null);
+  return;
+ }
+ create=account?create:!accounts.length;
+ const action=create?(account?"Add lead account":"Set up lead account"):"Sign in";
+ const alternate=create && account?button("Back to account","account","","quiet account-alternate"):"";
+ openDialog(action,'<p class="account-copy muted">'+(create?"Game Directors and Project Leads can edit the workshop on this browser.":"Sign in as a Game Director or Project Lead to edit the workshop.")+'</p>'+
+  field("Account name","username",username,"required autofocus maxlength='60' autocomplete='username'")+
+  field("Password","password","","type='password' required maxlength='128' autocomplete='"+(create?"new-password":"current-password")+"'")+
+  (create?'<p class="account-copy small muted">Use at least 12 characters.</p>'+leadRoleField():"")+alternate,
+  create?"Create lead account":"Sign in",async (form,isCurrent)=>{
+   const name=form.get("username").trim();
+   const password=form.get("password");
+   if(!name) return "Enter an account name.";
+   if(create && password.length<12) return "Use at least 12 characters for your password.";
+   if(!globalThis.crypto?.subtle) return "This browser cannot verify passwords from this file. Open it in a browser that supports Web Crypto for local files.";
+   const login=name.toLowerCase();
+   if(!create){
+    const match=readAccounts().find(item=>item.name.toLowerCase()===login);
+    if(!match || await passwordVerifier(password,match.salt)!==match.verifier) return "The account name or password is incorrect.";
+    if(isCurrent()){
+     if(leadRoles.includes(match.role)) return changeAccount(match);
+     assignLeadRole(match);
+    }
+    return;
+   }
+   const role=form.get("role");
+   if(!leadRoles.includes(role)) return "Choose a workshop role.";
+   const salt=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+   const verifier=await passwordVerifier(password,salt);
+   if(!isCurrent()) return;
+   const accounts=readAccounts();
+   if(accounts.length && !account) return "A lead account is already set up. Reopen sign-in to continue.";
+   if(accounts.some(item=>item.name.toLowerCase()===login)) return "An account with that name already exists in this browser.";
+   const next={id:id(),name,role,salt,verifier};
+   localStorage.setItem(accountsKey,JSON.stringify([...accounts,next]));
+   if(account){
+    closeDialog();
+    showNotice("Added "+name+" · "+role);
+    return;
+   }
+   const error=changeAccount(next);
+   return error?"Account created. "+error:undefined;
+  });
+}
+function describeCardReferences(cardId) {
+ const linked=state.cards.filter(card=>card.source===cardId || card.promises.includes(cardId)).length;
+ const concerns=state.conflicts.filter(item=>item.left===cardId || item.right===cardId).length;
+ const reviews=state.reviews.filter(item=>item.promise===cardId).length;
+ const items=[
+  linked?"references on "+linked+" other "+(linked===1?"card":"cards"):"",
+  concerns?concerns+(concerns===1?" concern":" concerns"):"",
+  reviews?reviews+(reviews===1?" promise review":" promise reviews"):""
+ ].filter(Boolean);
+ return new Intl.ListFormat(undefined,{type:"conjunction"}).format(items);
+}
+function confirmDeleteCard() {
+ const card=cardById(editingCardId);
+ if(!card) return;
+ const references=describeCardReferences(card.id);
+ $("delete-card-summary").textContent="Permanently remove “"+card.title+"” from "+project.name+"?";
+ $("delete-card-references").textContent=references?"This also removes "+references+".":"";
+ $("delete-card-references").hidden=!references;
+ $("dialog-form").hidden=true;
+ $("delete-card-form").hidden=false;
+ $("dialog").setAttribute("aria-labelledby","delete-card-title");
+ $("dialog").setAttribute("aria-describedby",references?"delete-card-summary delete-card-references":"delete-card-summary");
+ $("cancel-delete-card").focus();
+}
+function cancelDeleteCard() {
+ $("delete-card-form").hidden=true;
+ $("dialog-form").hidden=false;
+ $("dialog").setAttribute("aria-labelledby","dialog-title");
+ $("dialog").removeAttribute("aria-describedby");
+ $("delete-card-button").focus();
+}
+function deleteCard() {
+ if(!account) return;
+ const card=cardById(editingCardId);
+ if(!card) return;
+ const references=describeCardReferences(card.id);
+ state.cards=state.cards.filter(item=>item.id!==card.id);
+ for(const other of state.cards) {
+  if(other.source===card.id) other.source="";
+  other.promises=other.promises.filter(promiseId=>promiseId!==card.id);
+ }
+ state.conflicts=state.conflicts.filter(item=>item.left!==card.id && item.right!==card.id);
+ state.reviews=state.reviews.filter(item=>item.promise!==card.id);
+ closeDialog();
+ persist("Deleted card “"+card.title+"”"+(references?" · Removed "+references:""));
+}
+function createProject() {
+ openDialog("New project",
+  field("Project name","name","","autofocus required maxlength='80'")+area("Game concept (optional)","concept"),
+  "Create project",form=>{
+   const name=form.get("name").trim();
+   if(!name) return "Enter a project name.";
+   const next={
+    id:id(),name,concept:form.get("concept").trim(),
+    board:{cards:[],categories:structuredClone(sample.categories),conflicts:[],reviews:[],history:[]}
+   };
+   workspace.projects.push(next);
+   openProject(next);
+   closeDialog();
+   persist("Created project "+name);
+  });
+ $("dialog-body").querySelector("textarea").maxLength=500;
+}
+function confirmDeleteProject() {
+ if(!project) return;
+ const selected=project;
+ showProjectMenu(false);
+ $("project-trigger").focus();
+ openDialog("Delete project?",'<p class="account-copy">Permanently delete <strong>'+html(selected.name)+'</strong> and its entire board?</p>'+
+  '<p class="account-copy muted">This removes the project’s cards, categories, concerns, reviews, and activity from this workspace.</p>',
+  "Delete project",()=>{
+   const index=workspace.projects.indexOf(selected);
+   const projects=workspace.projects.filter(item=>item!==selected);
+   const nextProject=projects[index]??projects.at(-1)??null;
+   const next={...workspace,projects,activeId:nextProject?.id??null};
+   const error=writeWorkspace(next);
+   if(error) return error;
+   workspace=next;
+   openProject(nextProject);
+   closeDialog();
+   showNotice("Deleted project “"+selected.name+"”");
+   render();
+  });
+ $("submit-button").classList.add("card-delete-confirm");
+ $("dialog-cancel").focus();
+}
+function confirmDeleteActivity(index) {
+ const entry=state.history[index];
+ if(!entry) return;
+ openDialog("Delete activity?",'<p class="account-copy">Permanently remove this entry from Activity?</p>'+
+  '<p class="account-copy"><strong>'+html(entry.description)+'</strong></p>',
+  "Delete activity",()=>{
+   const history=state.history.filter((_,position)=>position!==index);
+   const nextProject={...project,board:{...state,history}};
+   const next={...workspace,projects:workspace.projects.map(item=>item===project?nextProject:item)};
+   const error=writeWorkspace(next);
+   if(error) return error;
+   workspace=next;
+   project=nextProject;
+   state=nextProject.board;
+   closeDialog();
+   showNotice("Deleted activity entry.");
+   render();
+  });
+ $("submit-button").classList.add("card-delete-confirm");
+ $("dialog-cancel").focus();
+}
+function editCard(key) {
+ const existing=cardById(key);
+ if(!account && !existing) return;
+ const old=existing || {title:"",description:"",category:route.startsWith("category:")?route.slice(9):state.categories.find(item=>!item.archived)?.name,status:"active",rank:null,definition:"",notes:"",reason:"",promises:[],stack:""};
+ const statuses=Object.entries(statusKeys).map(([value,label])=>opt(value,label,old.status)).join("");
+ const categoryOptions=state.categories.filter(item=>!item.archived||item.name===old.category).map(item=>opt(item.name,item.name,old.category)).join("");
+ const promiseOptions=promises().filter(card=>card.id!==key).map(card=>'<option value="'+html(card.id)+'"'+(old.promises.includes(card.id)?" selected":"")+'>'+html(card.title)+'</option>').join("");
+ const supporting=key?state.cards.filter(card=>card.promises.includes(key)):[];
+ const linked=key?state.cards.filter(card=>card.source===key):[];
+ const concerns=key?state.conflicts.filter(item=>item.left===key||item.right===key):[];
+ const related= [
+  old.source?"Split from "+labelFor(old.source):"",
+  ...linked.map(card=>"Split into "+card.title),
+  ...supporting.map(card=>"Supported by "+card.title),
+  ...concerns.map(item=>item.kind+" with "+labelFor(item.left===key?item.right:item.left)+" · "+(item.resolved?"Resolved":"Open"))
+ ].filter(Boolean);
+ if(!account) {
+  const details=[
+   ["Description",old.description],["Category",old.category],["Status",statusKeys[old.status]],["Rank",old.rank??"Unranked"],
+   ["Stack",old.stack],[old.status==="corn"?"Reason for setting aside":"Exploration prompt",old.reason],
+   ["Definition",old.definition],["Discussion notes",old.notes],
+   ["Supporting promises",old.promises.map(labelFor).join("\n")],["Related cards",related.join("\n")]
+  ];
+  openDialog(old.title,'<dl class="card-facts">'+details.filter(([,value])=>value).map(([label,value])=>'<dt>'+html(label)+'</dt><dd>'+html(value)+'</dd>').join("")+'</dl>',null);
+  return;
+ }
+ openDialog(existing?"Edit card":"New card",
+  field("Title","title",old.title,"required maxlength='100'")+area("Description","description",old.description)+
+  '<div class="pair">'+select("Category","category",categoryOptions,"required")+select("Status","status",statuses)+'</div>'+
+  '<div class="pair">'+field("Rank · same number for a tie","rank",old.rank,"type='number' min='1' step='1' placeholder='Unranked'")+field("Stack name","stack",old.stack,"maxlength='80'")+'</div>'+
+  '<div id="reason-field"'+(old.status==="active"?' hidden':'')+'>'+area(old.status==="corn"?"Reason for setting aside":"Exploration prompt","reason",old.reason)+'</div>'+
+  '<details><summary>Definition and discussion</summary>'+area("Definition","definition",old.definition)+area("Discussion notes","notes",old.notes)+'</details>'+
+  (promiseOptions?'<details><summary>Supporting promises'+(old.promises.length?' · '+old.promises.length:'')+'</summary>'+select("Select one or more promises","promises",promiseOptions,"multiple size='3'")+'</details>':"")+
+  (related.length?'<details><summary>Related cards</summary>'+related.map(item=>'<p class="small">'+html(item)+'</p>').join("")+'</details>':"")+
+  (existing?'<details><summary>Split card</summary>'+area("New card titles · one per line","split")+'</details>':""),
+  existing?"Save changes":"Create card", form=>{
+   const title=form.get("title").trim();
+   const status=form.get("status");
+   const reason=status==="active"?"":form.get("reason").trim();
+   if(!title) return "Enter a card title.";
+   if(status==="corn" && !reason) return "Enter a reason before moving this card to Cornfield.";
+   const split=form.get("split")?.split(/\r?\n/).map(value=>value.trim()).filter(Boolean) ?? [];
+   if(split.length===1) return "Enter at least two titles to split this card.";
+   const now=new Date().toISOString();
+   const next={...old,id:existing?.id??id(),createdBy:existing?.createdBy??actorName(),createdAt:existing?.createdAt??now,updatedBy:actorName(),updatedAt:now,title,status,reason,category:form.get("category"),rank:form.get("rank")?Number(form.get("rank")):null,
+    ...Object.fromEntries(["description","definition","notes","stack"].map(name=>[name,form.get(name).trim()])),
+    promises:form.getAll("promises")
+   };
+   if(existing) state.cards[state.cards.indexOf(existing)]=next;
+   else state.cards.push(next);
+   split.forEach(child=>state.cards.push({...next,id:id(),title:child,createdAt:now,rank:null,source:next.id,notes:"",definition:"",description:""}));
+   const changes=[
+    existing && old.status!==next.status?statusKeys[old.status]+" → "+statusKeys[next.status]+(reason?" ("+reason+")":""):"",
+    existing && old.rank!==next.rank?"rank "+(old.rank??"unranked")+" → "+(next.rank??"unranked"):"",
+    existing && old.stack!==next.stack?"stack "+(old.stack||"none")+" → "+(next.stack||"none"):"",
+    split.length?"split into "+split.join(", "):""
+   ].filter(Boolean);
+   closeDialog();
+   persist((existing?"Updated ":"Created ")+title+(changes.length?" · "+changes.join(" · "):""));
+  },existing?.id);
+}
+function editConflict(key) {
+ const previous=state.conflicts.find(item=>item.id===key);
+ if(state.cards.length<2) {showNotice("Create two cards before recording a concern.");return;}
+ const options=chosen=>opt("","Choose a card",chosen)+state.cards.map(card=>opt(card.id,card.title,chosen)).join("");
+ openDialog(previous?"Edit concern":"Record concern",
+  select("Concern type","kind",["Conflict","Mixed message"].map(kind=>opt(kind,kind,previous?.kind)).join(""))+
+  select("First card","left",options(previous?.left),"required")+select("Second card","right",options(previous?.right),"required")+
+  area("Tradeoff, rationale, or decision","note",previous?.note)+select("Status","state",opt("open","Open",previous?.resolved?"resolved":"open")+opt("resolved","Resolved",previous?.resolved?"resolved":"open")),
+  "Save concern",form=>{
+   const left=form.get("left"),right=form.get("right"),note=form.get("note").trim();
+   if(left===right) return "Choose two different cards.";
+   if(!note) return "Describe the tradeoff, rationale, or decision.";
+   const item={id:previous?.id??id(),left,right,note,kind:form.get("kind"),resolved:form.get("state")==="resolved"};
+   if(previous) state.conflicts[state.conflicts.indexOf(previous)]=item;
+   else state.conflicts.push(item);
+   closeDialog();
+   persist((previous?"Updated concern for ":"Recorded concern for ")+labelFor(left)+" / "+labelFor(right));
+  });
+}
+function review() {
+ if(!promises().length){showNotice("Create a Creative Promise before recording a review.");return;}
+ const today=new Date();
+ const date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+ openDialog("Record review",select("Creative Promise","promise",promises().map(card=>opt(card.id,card.title)).join(""))+
+  field("Review date","date",date,"type='date' required")+
+  select("Outcome","outcome",["On track","Needs adjustment","Unresolved"].map(value=>opt(value,value)).join(""))+
+  area("Notes","notes"),"Save review",form=>{
+   const record={id:id(),...Object.fromEntries(form),reviewer:actorName()};
+   state.reviews.unshift(record);
+   closeDialog();
+   persist("Recorded review for "+labelFor(record.promise));
+  });
+}
+function showCategoryManager(focusName="") {
+ const rows=state.categories.map(category=>{
+  const count=state.cards.filter(card=>card.category===category.name).length;
+  const detail=(category.archived?"Archived · ":"")+count+(count===1?" card":" cards");
+  return '<div class="list-item"'+categoryTone(category.name)+'><div><strong><span class="marker" aria-hidden="true"></span> '+html(category.name)+'</strong><p class="small muted">'+detail+'</p></div>'+
+   '<button type="button" data-action="category" data-value="'+html(category.name)+'" aria-label="Edit '+html(category.name)+'">Edit</button></div>';
+ }).join("");
+ openDialog("Categories",'<div class="category-manager-toolbar">'+button("Add category","category","","primary")+'</div><div class="list">'+rows+'</div>',null);
+ const actions=Array.from($("dialog-body").querySelectorAll('button[data-action="category"]'));
+ (actions.find(item=>item.dataset.value===focusName)??actions[0])?.focus({preventScroll:true});
+}
+function editCategory(name) {
+ const previous=state.categories.find(item=>item.name===name);
+ const position=previous?state.categories.indexOf(previous)+1:state.categories.length+1;
+ const originalPromise=name===categories[0];
+ openDialog(previous?"Edit category":"Add category",
+  field("Name","name",name,originalPromise?"readonly autofocus":"required maxlength='60' autofocus")+
+  field("Position","position",position,"type='number' required min='1' max='"+(state.categories.length+(previous?0:1))+"'")+
+  select("Status","categoryStatus",opt("active","Active",previous?.archived?"archived":"active")+opt("archived","Archived",previous?.archived?"archived":"active")),
+  "Save category",form=>{
+   const nextName=form.get("name").trim();
+   if(!nextName) return "Enter a category name.";
+   if(state.categories.some(item=>item!==previous&&item.name.toLowerCase()===nextName.toLowerCase())) return "A category already uses this name.";
+   const archived=form.get("categoryStatus")==="archived";
+   if(archived&&!state.categories.some(item=>item!==previous&&!item.archived)) return "Keep at least one category active.";
+   if(previous) state.categories.splice(state.categories.indexOf(previous),1);
+   state.categories.splice(Number(form.get("position"))-1,0,{name:nextName,hue:previous?.hue??nextCategoryHue(),archived});
+   if(previous && name!==nextName) state.cards.forEach(card=>{if(card.category===name) card.category=nextName;});
+   if(route==="category:"+name){
+    route=archived?"board":"category:"+nextName;
+    if(archived) query="";
+   }
+   persist((previous?"Updated category ":"Added category ")+nextName);
+   showCategoryManager(nextName);
+  });
+ $("dialog-cancel").textContent="Back";
+ $("dialog-cancel").dataset.action="manage-categories";
+ $("dialog-cancel").dataset.value=name;
+}
+function exportBoard() {
+ const {id:projectId,name,concept}=project;
+ openDialog("Export "+name,select("File format","format",opt("json","JSON")+opt("md","Markdown")),"Download",form=>{
+  const format=form.get("format");
+  const contents=format==="json"?JSON.stringify({board:name,projectId,concept,...state},null,2):[
+   "# "+name,...(concept?[concept]:[]),"## Cards",
+   ...state.cards.map(card=>[
+    "### "+card.title,card.description,"Category: "+card.category+" · "+statusKeys[card.status]+" · Rank "+(card.rank??"unranked"),
+    card.reason?"Status notes: "+card.reason:"",card.definition?"Definition: "+card.definition:"",card.notes?"Discussion: "+card.notes:"",
+    card.stack?"Stack: "+card.stack:"",card.source?"Split from: "+labelFor(card.source):"",
+    card.promises.length?"Supports: "+card.promises.map(labelFor).join(", "):""
+   ].filter(Boolean).join("\n")),
+   "## Concerns",...state.conflicts.map(item=>"- "+item.kind+" · "+labelFor(item.left)+" / "+labelFor(item.right)+" · "+(item.resolved?"Resolved":"Open")+" · "+item.note),
+   "## Reviews",...state.reviews.map(item=>"- "+item.date+" · "+labelFor(item.promise)+" · "+item.outcome+" · "+item.notes),
+   "## Activity",...state.history.map(item=>"- "+(item.when||"Sample data")+" · "+item.description)
+  ].join("\n\n");
+  const blob=new Blob([contents],{type:format==="json"?"application/json":"text/markdown"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  const filename=name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"")||"waystage";
+  link.href=url;link.download=filename+"."+format;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  closeDialog();
+  showNotice("Prepared "+name+" for download.");
+ });
+}
+const leadActions=new Set(["new-project","delete-project","delete-activity","new","confirm-delete-card","conflict","review","category","manage-categories","register","import-projects"]);
+document.addEventListener("click",event=>{
+ const target=event.target.closest("button[data-action]");
+ if(!target) return;
+ const {action,value}=target.dataset;
+ if(!account && leadActions.has(action)) return;
+ switch(action){
+  case "nav":{
+   route=value;query="";statusFilter="";render();
+   const replacement=Array.from(document.querySelectorAll('button[data-action="nav"]')).find(button=>button.dataset.value===value);
+   replacement?.focus({preventScroll:true});
+   break;
+  }
+  case "project-menu": showProjectMenu($("project-menu").hidden);break;
+  case "toggle-category":{
+   const collapse=target.getAttribute("aria-expanded")==="true";
+   if(collapse) collapsedCategories.add(value);
+   else collapsedCategories.delete(value);
+   target.setAttribute("aria-expanded",String(!collapse));
+   $(target.getAttribute("aria-controls")).hidden=collapse;
+   break;
+  }
+  case "layout":
+   cardLayout=value;
+   try {localStorage.setItem(layoutKey,cardLayout);} catch(error) { /* Keep the choice for this visit. */ }
+   $("view").querySelectorAll('[data-action="layout"]').forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.value===cardLayout)));
+   $("results").dataset.layout=cardLayout;
+   break;
+  case "trace-promise":
+   selectedPromiseId=value;
+   renderResults();
+   Array.from($("results").querySelectorAll(".trace-pick")).find(item=>item.dataset.value===value)?.focus({preventScroll:true});
+   break;
+  case "account": showAccount();break;
+  case "register": showAccount(true);break;
+  case "import-projects": importPreviousProjects();break;
+  case "choose-project": chooseProject(value);break;
+  case "delete-project": confirmDeleteProject();break;
+  case "delete-activity": confirmDeleteActivity(Number(value));break;
+  case "new-project": createProject();break;
+  case "new": editCard();break;
+  case "edit": editCard(value);break;
+  case "confirm-delete-card": confirmDeleteCard();break;
+  case "cancel-delete-card": cancelDeleteCard();break;
+  case "conflict": editConflict(value);break;
+  case "review": review();break;
+  case "manage-categories": showCategoryManager(value);break;
+  case "category": editCategory(value);break;
+  case "clear": query="";statusFilter="";render();$("query")?.focus();break;
+  case "close": closeDialog();break;
+ }
+});
+function dismissProjectMenu(event) {
+ if(!$("project-picker").contains(event.target)) showProjectMenu(false);
+}
+document.addEventListener("pointerdown",dismissProjectMenu);
+document.addEventListener("focusin",dismissProjectMenu);
+$("project-picker").addEventListener("keydown",event=>{
+ const menu=$("project-menu");
+ const trigger=$("project-trigger");
+ if(event.key==="Escape" && !menu.hidden) {
+  event.preventDefault();
+  showProjectMenu(false);
+  trigger.focus();
+  return;
+ }
+ if(event.key==="Tab" && !menu.hidden) {
+  showProjectMenu(false);
+  trigger.focus();
+  return;
+ }
+ if(!["ArrowDown","ArrowUp","Home","End"].includes(event.key)) return;
+ if(event.target===trigger) {
+  if(event.key==="ArrowDown" || event.key==="ArrowUp") {
+   event.preventDefault();
+   showProjectMenu(true,event.key==="ArrowDown"?0:-1);
+  }
+  return;
+ }
+ event.preventDefault();
+ const items=Array.from(menu.children);
+ const current=items.indexOf(event.target);
+ const destinations={
+  ArrowDown:(current+1)%items.length,
+  ArrowUp:(current+items.length-1)%items.length,
+  Home:0,
+  End:items.length-1
+ };
+ items[destinations[event.key]].focus();
+});
+$("export-button").addEventListener("click",exportBoard);
+$("view").addEventListener("input",event=>{
+ if(event.target.id==="query"){query=event.target.value;renderResults();}
+});
+$("view").addEventListener("change",event=>{
+ if(event.target.id==="status-filter"){statusFilter=event.target.value;renderResults();}
+});
+$("dialog-form").addEventListener("change",event=>{
+ if(event.target.name!=="status") return;
+ const container=$("reason-field");
+ container.hidden=event.target.value==="active";
+ container.querySelector("label").firstChild.nodeValue=event.target.value==="corn"?"Reason for setting aside":"Exploration prompt";
+});
+$("dialog-body").addEventListener("input",()=>{
+ $("form-error").hidden=true;
+});
+$("dialog-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const submit=$("submit-button");
+ if(submit.disabled || !saveDialog) return;
+ const action=saveDialog;
+ const isCurrent=()=>$("dialog").open && saveDialog===action;
+ const message=$("form-error");
+ message.hidden=true;
+ let error;
+ try {
+  const result=action(new FormData(event.target),isCurrent);
+  if(result instanceof Promise){
+   submit.disabled=true;
+   error=await result;
+  } else {
+   error=result;
+  }
+ } catch(failure) {
+  error="The action could not be completed. Check browser storage and try again.";
+ }
+ if(isCurrent()){
+  submit.disabled=false;
+  if(error){message.textContent=error;message.hidden=false;}
+ }
+});
+$("delete-card-form").addEventListener("submit",event=>{
+ event.preventDefault();
+ deleteCard();
+});
+$("dialog").addEventListener("cancel",event=>{
+ if(!$("delete-card-form").hidden){
+  event.preventDefault();
+  cancelDeleteCard();
+ }
+});
+$("dialog").addEventListener("close",()=>{
+ $("dialog-body").querySelectorAll('input[type="password"]').forEach(input=>{input.value="";});
+ if(opener?.isConnected && !opener.closest("[hidden]")) opener.focus();
+ else if(opener===$("account-button")) $("board-action").focus();
+ else if(opener?.dataset.action==="manage-categories") document.querySelector(".category-edit")?.focus();
+ else if(opener?.dataset.action==="delete-activity") {
+  const buttons=$("results").querySelectorAll(".activity-delete");
+  (buttons[Math.min(Number(opener.dataset.value),buttons.length-1)]??$("view").querySelector("h2")).focus();
+ }
+ else ($("query")||$("board-action")).focus();
+});
+account=restoreAccount();
+loadWorkspace();
+render();
+</script>
+</body>
+</html>
