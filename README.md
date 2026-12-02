@@ -24,7 +24,9 @@ WayStage is a local game design workbench for game directors and project leads. 
 4. Choose **Game Director**, **Project Lead**, or both roles.
 5. Use **New project** to start a board, or explore the Tidewatch sample.
 
-The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The source, styles, and application logic are contained in **index.html**.
+The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure, CSS styles, and JavaScript application logic are contained in **index.html**.
+
+First-time users can open **Category guide** in the sidebar for definitions and examples of the eight starting categories, plus guidance on Foggy Notions, Cornfield, and ranking. The guide is available before sign-in.
 
 ## Run the design review
 

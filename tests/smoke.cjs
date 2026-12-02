@@ -76,7 +76,7 @@ require('node:fs').mkdirSync('test-results', { recursive: true });
    assert.equal(await swatch.evaluate(node=>getComputedStyle(node).backgroundColor),item.stripe);
   }
   const workshopNav=page.locator('nav .rail-section').first();
-  assert.deepEqual(await workshopNav.locator('.nav-text').allTextContents(),['All cards','Design links','Promise reviews','Activity']);
+  assert.deepEqual(await workshopNav.locator('.nav-text').allTextContents(),['All cards','Design links','Promise reviews','Activity','Category guide']);
   await page.locator('#metrics').getByRole('button',{name:/Unranked/}).click();
   assert(await page.getByRole('heading',{name:'Unranked',exact:true}).isVisible());
   assert.equal(await page.locator('.card').count(),3);
