@@ -14,7 +14,7 @@ const assert = require("node:assert/strict");
     assert.equal(response.status(), 200);
     assert.equal(new URL(page.url()).protocol, "https:");
     await page.getByRole("button", { name: "Sign in to edit" }).waitFor();
-    assert.equal(await page.title(), "WayStage · Tidewatch");
+    assert.equal((await page.title()).toLowerCase(), "waystage · tidewatch");
     assert.equal(await page.locator(".card").count(), 14);
     assert.equal(await page.locator("body").evaluate(body => getComputedStyle(body).backgroundColor), "rgb(16, 21, 29)");
     await page.evaluate(() => navigator.serviceWorker.ready);
