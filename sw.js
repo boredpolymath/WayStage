@@ -1,8 +1,8 @@
 const CACHE_NAME = "waystage-__CACHE_VERSION__";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./app-data.js", "./install.js", "./manifest.webmanifest",
-  "./waystage-icons/favicon.svg", "./waystage-icons/waystage-192.png", "./waystage-icons/waystage-512.png",
-  "./waystage-icons/apple-touch-icon.png"
+  "./waystage-icons/waystage-favicon.svg", "./waystage-icons/waystage-install-192.png", "./waystage-icons/waystage-install-512.png",
+  "./waystage-icons/waystage-apple-touch-icon.png"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)));

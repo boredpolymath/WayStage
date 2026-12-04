@@ -3,10 +3,15 @@
   const button = document.getElementById("install-app");
   const status = document.getElementById("install-status");
   const standalone = window.matchMedia("(display-mode: standalone)");
+  const manifest = document.querySelector('link[rel="manifest"]');
+  const target = manifest && {
+    manifest: manifest.href,
+    manifestId: new URL("/WayStage/", manifest.href).href
+  };
   let promptEvent;
   let installed = standalone.matches || navigator.standalone === true;
   const supportsNativeInstall = location.protocol === "https:" &&
-    window === window.top && typeof navigator.install === "function";
+    window === window.top && target && typeof navigator.install === "function";
 
   function updateButton() {
     button.hidden = installed || !(supportsNativeInstall || promptEvent);
@@ -32,11 +37,7 @@
     button.setAttribute("aria-disabled", "true");
     status.textContent = "";
     try {
-      if (supportsNativeInstall) {
-        await navigator.install();
-        installed = true;
-        status.textContent = "WayStage was installed or opened.";
-      } else if (promptEvent) {
+      if (promptEvent) {
         const request = promptEvent;
         promptEvent = undefined;
         updateButton();
@@ -44,6 +45,10 @@
         const choice = await request.userChoice;
         installed = choice.outcome === "accepted";
         status.textContent = installed ? "WayStage is installed." : "Installation was dismissed.";
+      } else if (supportsNativeInstall) {
+        await navigator.install(target);
+        installed = true;
+        status.textContent = "WayStage was installed or opened.";
       }
     } catch (error) {
       status.textContent = error.name === "AbortError" ?
