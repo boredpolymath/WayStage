@@ -35,7 +35,7 @@
  <main>
   <div class="save-warning" id="save-warning" role="status" hidden><span>Changes are unsaved.</span><button type="button" data-action="retry-save">Retry save</button><button type="button" data-action="backup">Download backup</button></div>
   <p id="notice" class="notice" role="status" hidden></p>
-  <div class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow" id="board-mode">Game design workshop</div><h1 id="project-name"></h1><p id="project-concept"></p></div><div class="hero-actions"><button class="primary" id="board-action" data-action="account" aria-haspopup="dialog">Sign in to edit</button><button type="button" id="install-app" hidden>Install WayStage</button><button type="button" class="quiet install-help" data-action="install-help" aria-haspopup="dialog">Installation help</button></div></div>
+  <div class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow" id="board-mode">Game design workshop</div><h1 id="project-name"></h1><p id="project-concept"></p></div><div class="hero-actions"><button class="primary" id="board-action" data-action="account" aria-haspopup="dialog">Sign in to edit</button><button type="button" id="open-sample-button" data-action="open-sample" hidden>Open sample workspace</button><button type="button" id="install-app" hidden>Install WayStage</button><button type="button" class="quiet install-help" data-action="install-help" aria-haspopup="dialog">Installation help</button></div></div>
   <p class="install-status small" id="install-status" role="status"></p>
   <div class="metrics" id="metrics" aria-label="Board overview"></div>
   <div id="view"></div>
@@ -120,6 +120,7 @@ const button = (label,action,value="",css="") => '<button type="button" class="'
 const previousWorkspaceKey=lead=>workspaceKey+":"+lead.id;
 let account=null, workspace, project, state, storedWorkspaceText;
 let unsavedChanges=false, workspaceLoadFailed=false;
+let samplePreviewOpen=false;
 const actorName=()=>account?.name??"Workshop editor";
 let route="board", query="", statusFilter="", saveDialog, opener, editingCardId;
 let cardLayout="board", selectedPromiseId="";
@@ -134,9 +135,11 @@ function parseWorkspace(cached) {
  const saved=WaystageData.workspace(JSON.parse(cached));
  return saved;
 }
+function createSampleProject(board=structuredClone(sample)) {
+ return {id:sampleId,name:"Tidewatch",concept:"A co-op rescue game set on a storm-battered coast.",board};
+}
 function loadWorkspace() {
- const starter={id:sampleId,name:"Tidewatch",concept:"A co-op rescue game set on a storm-battered coast.",board:structuredClone(sample)};
- workspace={activeId:starter.id,projects:[starter]};
+ workspace={activeId:null,projects:[]};
  try {
   storedWorkspaceText=localStorage.getItem(workspaceKey);
   const saved=parseWorkspace(storedWorkspaceText);
@@ -144,8 +147,8 @@ function loadWorkspace() {
   else {
    const legacy=localStorage.getItem(legacyKey);
    if(legacy){
-    const board=JSON.parse(legacy);
-    starter.board=WaystageData.board(board);
+    const board=WaystageData.board(JSON.parse(legacy));
+    workspace.projects.push(createSampleProject(board));
    }
   }
  } catch(error) {
@@ -219,6 +222,18 @@ function openProject(next) {
  query=statusFilter="";
  selectedPromiseId="";
 }
+function openSampleWorkspace() {
+ if(workspace.projects.length) return;
+ const next=createSampleProject();
+ workspace.projects.push(next);
+ openProject(next);
+ if(!workspaceLoadFailed) {
+  if(account) saveWorkspace();
+  else samplePreviewOpen=true;
+ }
+ render();
+ $("board-action").focus();
+}
 function showProjectMenu(open,focusIndex) {
  $("project-menu").hidden=!open;
  $("project-trigger").setAttribute("aria-expanded",String(open));
@@ -248,6 +263,7 @@ function render() {
  $("board-mode").textContent=account?"Game design workshop":"Read-only workshop";
  $("board-action").textContent=account?(project?"＋ New card":"＋ New project"):"Sign in to edit";
  $("board-action").dataset.action=account?(project?"new":"new-project"):"account";
+ $("open-sample-button").hidden=Boolean(project);
  $("shell").classList.toggle("no-projects",!project);
  $("rail").hidden=!project;
  $("export-button").hidden=!project;
@@ -482,7 +498,11 @@ function changeAccount(next) {
  }
  account=next;
  closeDialog();
- showNotice(next?"Signed in as "+next.name+" · "+next.role:"Signed out. The workshop is read-only.");
+ const message=next?"Signed in as "+next.name+" · "+next.role:"Signed out. The workshop is read-only.";
+ if(next && samplePreviewOpen){
+  samplePreviewOpen=false;
+  saveWorkspace(message);
+ } else showNotice(message);
  render();
 }
 function leadRoleField() {
@@ -961,6 +981,7 @@ document.addEventListener("click",event=>{
   case "register": showAccount(true);break;
   case "import-projects": importPreviousProjects();break;
   case "choose-project": chooseProject(value);break;
+  case "open-sample": openSampleWorkspace();break;
   case "delete-project": confirmDeleteProject();break;
   case "delete-activity": confirmDeleteActivity(Number(value));break;
   case "new-project": createProject();break;

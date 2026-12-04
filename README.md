@@ -25,11 +25,13 @@ WayStage is a local game design workbench for game directors and project leads. 
 2. For a local copy, download and extract the repository ZIP, then open **index.html**. Keep **styles.css**, **app-data.js**, **install.js**, and **waystage-icons/** alongside it.
 3. Select **Sign in to edit** in the hero and set up the first lead account.
 4. Choose **Game Director**, **Project Lead**, or both roles.
-5. Use **New project** to start a board, or explore the Tidewatch sample.
+5. Use **New project** to start a board.
+
+On first launch, WayStage shows **No projects yet**. Select **Open sample workspace** to browse Tidewatch. If you’re signed out, the sample stays open until you reload or close the tab. Opening the sample while signed in, or signing in while it’s open, saves Tidewatch as a project in this browser.
 
 The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure and main JavaScript application logic are in **index.html**. **app-data.js** validates stored boards and imported backups. The shared desktop and mobile stylesheet is **styles.css**, with media queries adapting the layout to the viewport.
 
-First-time users can open **Category guide** in the desktop sidebar or **Guide** in the mobile bottom navigation. It explains the eight starting categories, Foggy Notions, Cornfield, and ranking, and is available before sign-in.
+Once a project is open, use **Category guide** in the desktop sidebar or **Guide** in the mobile bottom navigation. It explains the eight starting categories, Foggy Notions, Cornfield, and ranking, and is available before sign-in.
 
 ## Run the design review
 
@@ -64,7 +66,7 @@ Use the **Categories** dropdown to select a category or a set-aside destination 
 - Use **Edit** beside Categories to add, rename, reorder, archive, or restore categories. Renaming updates assigned cards and preserves the category color.
 - In **Design links**, choose a Creative Promise to inspect supporting cards, related open concerns, and the latest review.
 - Delete an individual Activity entry with its row’s Delete button. Confirming removes the log entry while preserving the recorded board change.
-- Choose **Delete project…** in the project dropdown to remove the selected board after confirmation. Deleting the final project shows an empty workspace with a New project action.
+- Choose **Delete project…** in the project dropdown to remove the selected board after confirmation. Deleting the final project returns to the empty screen, where you can create a project or open the sample workspace.
 
 Card, project, and Activity deletion are permanent within the current workspace. Export a project before deleting information you may want to revisit.
 

@@ -19,6 +19,11 @@ const fs = require("node:fs/promises");
     await page.getByLabel("Workshop role").selectOption("Game Director");
     await page.getByRole("button", { name: "Create lead account" }).click();
     await page.getByRole("button", { name: "Account for Release director" }).waitFor();
+    await page.getByRole("heading", { name: "No projects yet", exact: true }).waitFor();
+    const openSample = page.getByRole("button", { name: "Open sample workspace", exact: true });
+    await openSample.click();
+    await page.reload();
+    await page.getByRole("heading", { name: "Tidewatch", exact: true }).waitFor();
 
     const geometry = () => page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
@@ -110,6 +115,9 @@ const fs = require("node:fs/promises");
     await page.evaluate(() => localStorage.setItem("big-board-workspace-v1", "{broken-json"));
     await page.reload();
     await page.getByText(/saved workspace could not be opened/).waitFor();
+    await openSample.click();
+    await page.getByRole("heading", { name: "Tidewatch", exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem("big-board-workspace-v1")), "{broken-json");
     await page.getByRole("button", { name: "Backup", exact: true }).click();
     const rawDownload = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download unreadable saved data" }).click();
