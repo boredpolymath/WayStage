@@ -35,7 +35,7 @@
  <main>
   <div class="save-warning" id="save-warning" role="status" hidden><span>Changes are unsaved.</span><button type="button" data-action="retry-save">Retry save</button><button type="button" data-action="backup">Download backup</button></div>
   <p id="notice" class="notice" role="status" hidden></p>
-  <div class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow" id="board-mode">Game design workshop</div><h1 id="project-name"></h1><p id="project-concept"></p></div><div class="hero-actions"><button class="primary" id="board-action" data-action="account" aria-haspopup="dialog">Sign in to edit</button><button type="button" id="open-sample-button" data-action="open-sample" hidden>Open sample workspace</button><button type="button" id="install-app" hidden>Install WayStage</button><button type="button" class="quiet install-help" data-action="install-help" aria-haspopup="dialog">Installation help</button></div></div>
+  <div class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><div class="eyebrow" id="board-mode">Game design workshop</div><h1 id="project-name"></h1><p id="project-concept"></p></div><div class="hero-actions"><button class="primary" id="board-action" data-action="account" aria-haspopup="dialog">Sign in to edit</button><button type="button" id="open-sample-button" data-action="open-sample" hidden>Open sample workspace</button><button type="button" id="close-sample-button" data-action="close-sample" hidden>Close sample workspace</button><button type="button" id="install-app" hidden>Install WayStage</button><button type="button" class="quiet install-help" data-action="install-help" aria-haspopup="dialog">Installation help</button></div></div>
   <p class="install-status small" id="install-status" role="status"></p>
   <div class="metrics" id="metrics" aria-label="Board overview"></div>
   <div id="view"></div>
@@ -149,6 +149,7 @@ function loadWorkspace() {
    if(legacy){
     const board=WaystageData.board(JSON.parse(legacy));
     workspace.projects.push(createSampleProject(board));
+    workspace.activeId=sampleId;
    }
   }
  } catch(error) {
@@ -156,7 +157,8 @@ function loadWorkspace() {
   showNotice("The saved workspace could not be opened. You can use the sample board and export edits from this session.");
  }
  workspace.projects.forEach(item=>restoreCategoryColors(item.board));
- openProject(workspace.projects.find(item=>item.id===workspace.activeId)??workspace.projects[0]);
+ const active=workspace.activeId===null?null:workspace.projects.find(item=>item.id===workspace.activeId)??workspace.projects[0];
+ openProject(active);
 }
 function nextCategoryHue(board=state) {
  const hues=board.categories.map(item=>item.hue).filter(Number.isInteger).sort((a,b)=>a-b);
@@ -223,16 +225,28 @@ function openProject(next) {
  selectedPromiseId="";
 }
 function openSampleWorkspace() {
- if(workspace.projects.length) return;
- const next=createSampleProject();
- workspace.projects.push(next);
- openProject(next);
- if(!workspaceLoadFailed) {
-  if(account) saveWorkspace();
-  else samplePreviewOpen=true;
+ if(project) return;
+ let next=workspace.projects.find(item=>item.id===sampleId);
+ if(!next) {
+  next=createSampleProject();
+  workspace.projects.push(next);
+  samplePreviewOpen=!account && !workspaceLoadFailed;
  }
+ openProject(next);
+ if(account && !workspaceLoadFailed) saveWorkspace();
  render();
  $("board-action").focus();
+}
+function closeSampleWorkspace() {
+ if(project?.id!==sampleId) return;
+ if(samplePreviewOpen) {
+  workspace.projects=workspace.projects.filter(item=>item!==project);
+  samplePreviewOpen=false;
+ }
+ openProject(workspace.projects.find(item=>item.id!==sampleId));
+ if(account && !workspaceLoadFailed) saveWorkspace();
+ render();
+ $(project?"project-trigger":"open-sample-button").focus();
 }
 function showProjectMenu(open,focusIndex) {
  $("project-menu").hidden=!open;
@@ -264,6 +278,7 @@ function render() {
  $("board-action").textContent=account?(project?"＋ New card":"＋ New project"):"Sign in to edit";
  $("board-action").dataset.action=account?(project?"new":"new-project"):"account";
  $("open-sample-button").hidden=Boolean(project);
+ $("close-sample-button").hidden=project?.id!==sampleId;
  $("shell").classList.toggle("no-projects",!project);
  $("rail").hidden=!project;
  $("export-button").hidden=!project;
@@ -275,8 +290,10 @@ function render() {
   $("nav").innerHTML="";
   $("metrics").innerHTML="";
   $("view").innerHTML="";
-  $("project-name").textContent="No projects yet";
-  $("project-concept").textContent=account?"Create a project to start a design board.":"A workshop lead can sign in to create a project.";
+  const hasSample=workspace.projects.some(item=>item.id===sampleId);
+  $("project-name").textContent=hasSample?"No project open":"No projects yet";
+  $("project-concept").textContent=hasSample?"Reopen the sample workspace to return to Tidewatch.":
+   account?"Create a project to start a design board.":"A workshop lead can sign in to create a project.";
   $("project-concept").hidden=false;
   return;
  }
@@ -982,6 +999,7 @@ document.addEventListener("click",event=>{
   case "import-projects": importPreviousProjects();break;
   case "choose-project": chooseProject(value);break;
   case "open-sample": openSampleWorkspace();break;
+  case "close-sample": closeSampleWorkspace();break;
   case "delete-project": confirmDeleteProject();break;
   case "delete-activity": confirmDeleteActivity(Number(value));break;
   case "new-project": createProject();break;

@@ -44,6 +44,16 @@ const fs = require("node:fs/promises");
     });
     assert(aligned);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    const savedProjects = () => page.evaluate(() => JSON.parse(localStorage.getItem("big-board-workspace-v1")).projects);
+    const projectsBeforeClose = await savedProjects();
+    const closeSample = page.getByRole("button", { name: "Close sample workspace", exact: true });
+    await closeSample.click();
+    await page.getByRole("heading", { name: "No project open", exact: true }).waitFor();
+    await page.reload();
+    await page.getByRole("heading", { name: "No project open", exact: true }).waitFor();
+    assert.deepEqual(await savedProjects(), projectsBeforeClose);
+    await openSample.click();
+    assert.equal(await page.locator(".card").count(), 14);
 
     const backup = async () => {
       await page.getByRole("button", { name: "Backup", exact: true }).click();

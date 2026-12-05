@@ -27,7 +27,7 @@ WayStage is a local game design workbench for game directors and project leads. 
 4. Choose **Game Director**, **Project Lead**, or both roles.
 5. Use **New project** to start a board.
 
-On first launch, WayStage shows **No projects yet**. Select **Open sample workspace** to browse Tidewatch. If you’re signed out, the sample stays open until you reload or close the tab. Opening the sample while signed in, or signing in while it’s open, saves Tidewatch as a project in this browser.
+On first launch, WayStage shows **No projects yet**. Select **Open sample workspace** to browse Tidewatch. Select **Close sample workspace** to return to the start screen or switch to another saved project. Opening the sample while signed in, or signing in while it’s open, saves Tidewatch as a project in this browser. You can reopen a saved Tidewatch project with its edits.
 
 The app opens directly from a local file. Running it requires a browser with local storage and Web Crypto support for local files. The HTML structure and main JavaScript application logic are in **index.html**. **app-data.js** validates stored boards and imported backups. The shared desktop and mobile stylesheet is **styles.css**, with media queries adapting the layout to the viewport.
 
