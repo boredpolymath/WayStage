@@ -42,6 +42,15 @@ test("unsafe color values and reasonless Cornfield cards fail validation", () =>
   input.cards[0].status = "corn";
   assert.throws(() => data.board(input));
 });
+test("support counts count each linked card only once per promise", () => {
+  const counts = data.supportingCardCounts([
+    { promises: ["p1", "p1", "p2"] },
+    { promises: [] },
+    { promises: ["p1"] },
+  ]);
+  assert.deepEqual([...counts], [["p1", 2], ["p2", 1]]);
+});
+
 test("empty workspaces remain empty and unsupported backups are rejected", () => {
   assert.deepEqual(data.workspace({ activeId: null, projects: [] }).projects, []);
   assert.throws(() => data.backup({ format: "waystage-workspace", version: 9 }));

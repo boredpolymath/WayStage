@@ -105,7 +105,17 @@
     throw new Error("Choose a WayStage JSON project export or workspace backup.");
   }
 
-  const api = { board, workspace, backup };
+  function supportingCardCounts(cards) {
+    const counts = new Map();
+    for (const card of cards) {
+      for (const promiseId of new Set(card.promises)) {
+        counts.set(promiseId, (counts.get(promiseId) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }
+
+  const api = { board, workspace, backup, supportingCardCounts };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.WaystageData = api;
 })(globalThis);
