@@ -2,6 +2,7 @@ const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
 const assert = require('node:assert/strict');
+const { pbkdf2Sync } = require('node:crypto');
 require('node:fs').mkdirSync('test-results', { recursive: true });
 
 (async () => {
@@ -642,7 +643,11 @@ require('node:fs').mkdirSync('test-results', { recursive: true });
   assert.equal(finalStore.shared.projects.length,preserved.projectCount+1);
   assert.equal(finalStore.previous.projects.length,preserved.projectCount);
   assert(finalStore.accounts.every(item=>item.salt.length===24 && item.verifier.length===44));
-  assert(!JSON.stringify(finalStore.accounts).includes('orchid-example-board'));
+  const jordan = finalStore.accounts.find(item => item.name === 'Jordan Studio');
+  const supplied = 'orchid-example-board';
+  const expected = pbkdf2Sync(supplied, Buffer.from(jordan.salt, 'base64'), 600000, 32, 'sha256').toString('base64');
+  assert.equal(jordan.verifier, expected);
+  assert(!JSON.stringify(finalStore.accounts).includes(supplied));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
   console.log('Verified Game Director and Project Lead editing on one shared local workspace, signed-out read-only access, activity attribution, legacy role upgrade and imported boards.');
   const projectDeletion=page.getByRole('dialog',{name:'Delete project?'});

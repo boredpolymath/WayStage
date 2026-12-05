@@ -106,7 +106,9 @@ const layoutKey="big-board-layout-v1";
 const sampleId="sample-tidewatch";
 const leadRoles=["Game Director","Project Lead","Game Director and Project Lead"];
 const $ = id => document.getElementById(id);
-const html = value => String(value ?? "").replace(/[&<>"']/g, char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
+const html = value => String(value ?? "")
+ .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+ .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const opt = (value,label,selected) => '<option value="'+html(value)+'"'+(String(value)===String(selected)?" selected":"")+'>'+html(label)+'</option>';
 const field = (label,name,value="",attrs="") => '<label>'+html(label)+'<input name="'+name+'" value="'+html(value)+'" '+attrs+'></label>';
 const area = (label,name,value="") => '<label>'+html(label)+'<textarea name="'+name+'" rows="2">'+html(value)+'</textarea></label>';
@@ -183,7 +185,7 @@ function restoreCategoryColors(board) {
 function categoryTone(name) {
  const hue=state.categories.find(item=>item.name===name)?.hue??defaultHues[0];
  const saturation=hue===223?24:64;
- return ' data-category-tone style="--category-hue:'+hue+';--category-saturation:'+saturation+'%"';
+ return ' data-category-tone style="--category-hue:'+html(hue)+';--category-saturation:'+saturation+'%"';
 }
 function showNotice(message) {
  $("notice").textContent=message;
@@ -351,7 +353,7 @@ function empty(title,copy,action="") {
 function cardMarkup(card,supporting,concern) {
  const links=card.promises.length;
  const footer=card.status!=="active"?statusKeys[card.status]:card.category===categories[0]?supporting+" supporting "+(supporting===1?"card":"cards"):links?links+" linked "+(links===1?"promise":"promises"):"";
- return '<button class="card" data-action="edit" data-value="'+html(card.id)+'"'+categoryTone(card.category)+'><span class="card-top"><span class="rank'+(card.rank===null?' muted-rank':'')+'">'+(card.rank===null?"Unranked":"Rank "+card.rank)+'</span><span class="muted" aria-hidden="true">↗</span></span><strong>'+html(card.title)+'</strong><span class="card-description">'+html(card.description || card.definition)+'</span><span class="card-bottom"><span>'+html(footer)+'</span>'+(concern?'<span class="flag">◇ Open concern</span>':'')+'</span></button>';
+ return '<button class="card" data-action="edit" data-value="'+html(card.id)+'"'+categoryTone(card.category)+'><span class="card-top"><span class="rank'+(card.rank===null?' muted-rank':'')+'">'+(card.rank===null?"Unranked":"Rank "+html(card.rank))+'</span><span class="muted" aria-hidden="true">↗</span></span><strong>'+html(card.title)+'</strong><span class="card-description">'+html(card.description || card.definition)+'</span><span class="card-bottom"><span>'+html(footer)+'</span>'+(concern?'<span class="flag">◇ Open concern</span>':'')+'</span></button>';
 }
 function designLinksMarkup() {
  const allPromises=promises().sort((left,right)=>(left.rank??Infinity)-(right.rank??Infinity));
@@ -392,7 +394,7 @@ function categoryGuideMarkup() {
  const entries=categoryGuide.map((entry,index)=>{
   const boardCategory=state?.categories.find(item=>item.name===entry.name);
   const hue=boardCategory?.hue??defaultHues[index];
-  return '<article class="guide-entry" data-category-tone style="--category-hue:'+hue+';--category-saturation:64%"><h3><span class="marker" aria-hidden="true"></span>'+html(entry.name)+'</h3><p>'+html(entry.definition)+'</p><p class="guide-example"><strong>Example</strong> '+html(entry.example)+'</p></article>';
+  return '<article class="guide-entry" data-category-tone style="--category-hue:'+html(hue)+';--category-saturation:64%"><h3><span class="marker" aria-hidden="true"></span>'+html(entry.name)+'</h3><p>'+html(entry.definition)+'</p><p class="guide-example"><strong>Example</strong> '+html(entry.example)+'</p></article>';
  }).join("");
  return '<div class="category-guide"><p class="guide-intro">Start with the experience you want players to have, then capture the principles and features that support it. Each card belongs to one category. You can link feature cards to Creative Promises through their card details.</p>'+
   '<div class="guide-grid">'+entries+'</div>'+
@@ -507,7 +509,7 @@ function restoreAccount() {
   return null;
  }
 }
-async function passwordVerifier(password,salt) {
+async function deriveAccountVerifier(password,salt) {
  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
  const params={name:"PBKDF2",hash:"SHA-256",iterations:600000,salt:Uint8Array.from(atob(salt),char=>char.charCodeAt(0))};
  const hash=await crypto.subtle.deriveBits(params,key,256);
@@ -606,7 +608,7 @@ function showAccount(create=false,username="") {
    const login=name.toLowerCase();
    if(!create){
     const match=readAccounts().find(item=>item.name.toLowerCase()===login);
-    if(!match || await passwordVerifier(password,match.salt)!==match.verifier) return "The account name or password is incorrect.";
+    if(!match || await deriveAccountVerifier(password,match.salt)!==match.verifier) return "The account name or password is incorrect.";
     if(isCurrent()){
      if(leadRoles.includes(match.role)) return changeAccount(match);
      assignLeadRole(match);
@@ -616,7 +618,7 @@ function showAccount(create=false,username="") {
    const role=form.get("role");
    if(!leadRoles.includes(role)) return "Choose a workshop role.";
    const salt=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
-   const verifier=await passwordVerifier(password,salt);
+   const verifier=await deriveAccountVerifier(password,salt);
    if(!isCurrent()) return;
    const accounts=readAccounts();
    if(accounts.length && !account) return "A lead account is already set up. Reopen sign-in to continue.";
@@ -895,16 +897,19 @@ function showBackup() {
  openDialog("Backup and restore",'<p class="account-copy">Download all projects, including card relationships, reviews, and activity. Lead accounts and passwords stay in this browser.</p>'+
   button("Download workspace backup","download-backup","","primary")+
   (workspaceLoadFailed?button("Download unreadable saved data","raw-backup"):"")+restore,null);
+ const input=$("restore-file");
+ input?.addEventListener("change",()=>prepareRestore(input));
 }
-async function prepareRestore(file) {
+async function prepareRestore(input) {
  const showError=message=>{$("form-error").textContent=message;$("form-error").hidden=false;};
+ const file=input.files.item(0);
+ const isCurrent=()=>$("dialog").open && input.isConnected;
  if(!file || !account) return;
  if(file.size>25*1024*1024){showError("Choose a JSON backup smaller than 25 MB.");return;}
- const input=$("restore-file");
  let imported;
  try {imported=WaystageData.backup(JSON.parse(await file.text()));}
- catch(error){showError("Cannot restore this file. "+error.message);return;}
- if(!$("dialog").open || !input?.isConnected) return;
+ catch(error){if(isCurrent()) showError("Cannot restore this file. "+error.message);return;}
+ if(!isCurrent()) return;
  if(!imported.projects.length){showError("This backup contains no projects.");return;}
  const names=imported.projects.map(item=>'<li>'+html(item.name)+' · '+item.board.cards.length+' cards</li>').join("");
  openDialog("Restore projects",'<p class="account-copy">Add '+imported.projects.length+' '+(imported.projects.length===1?"project":"projects")+' to this workspace?</p><ul>'+names+'</ul>'+
@@ -974,7 +979,8 @@ document.addEventListener("click",event=>{
    if(collapse) collapsedCategories.add(value);
    else collapsedCategories.delete(value);
    target.setAttribute("aria-expanded",String(!collapse));
-   $(target.getAttribute("aria-controls")).hidden=collapse;
+   const panel=target.closest(".section")?.querySelector(":scope > .card-grid");
+   if(panel) panel.hidden=collapse;
    break;
   }
   case "layout":
@@ -1061,9 +1067,6 @@ $("project-picker").addEventListener("keydown",event=>{
  items[destinations[event.key]].focus();
 });
 $("backup-button").addEventListener("click",showBackup);
-$("dialog-body").addEventListener("change",event=>{
- if(event.target.id==="restore-file") prepareRestore(event.target.files[0]);
-});
 window.addEventListener("beforeunload",event=>{
  if(unsavedChanges){
   event.preventDefault();
