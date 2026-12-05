@@ -348,10 +348,8 @@ function render() {
 function empty(title,copy,action="") {
  return '<div class="empty"><h3>'+html(title)+'</h3><p class="muted">'+html(copy)+'</p>'+action+'</div>';
 }
-function cardMarkup(card) {
+function cardMarkup(card,supporting,concern) {
  const links=card.promises.length;
- const supporting=state.cards.filter(other=>other.promises.includes(card.id)).length;
- const concern=state.conflicts.some(item=>!item.resolved && (item.left===card.id||item.right===card.id));
  const footer=card.status!=="active"?statusKeys[card.status]:card.category===categories[0]?supporting+" supporting "+(supporting===1?"card":"cards"):links?links+" linked "+(links===1?"promise":"promises"):"";
  return '<button class="card" data-action="edit" data-value="'+html(card.id)+'"'+categoryTone(card.category)+'><span class="card-top"><span class="rank'+(card.rank===null?' muted-rank':'')+'">'+(card.rank===null?"Unranked":"Rank "+card.rank)+'</span><span class="muted" aria-hidden="true">↗</span></span><strong>'+html(card.title)+'</strong><span class="card-description">'+html(card.description || card.definition)+'</span><span class="card-bottom"><span>'+html(footer)+'</span>'+(concern?'<span class="flag">◇ Open concern</span>':'')+'</span></button>';
 }
@@ -365,8 +363,9 @@ function designLinksMarkup() {
  const tracedIds=new Set([promise.id,...linked.map(card=>card.id)]);
  const concerns=state.conflicts.filter(item=>!item.resolved && (tracedIds.has(item.left) || tracedIds.has(item.right)));
  const latestReview=state.reviews.filter(item=>item.promise===promise.id).sort((left,right)=>right.date.localeCompare(left.date))[0];
+ const supportingCounts=WaystageData.supportingCardCounts(state.cards);
  const index=allPromises.map(card=>{
-  const count=state.cards.filter(other=>other.promises.includes(card.id)).length;
+  const count=supportingCounts.get(card.id)??0;
   return '<button type="button" class="trace-pick" data-action="trace-promise" data-value="'+html(card.id)+'" aria-pressed="'+(card.id===promise.id)+'" aria-controls="trace-detail">'+
    '<strong>'+html(card.title)+'</strong><span class="count">'+count+'</span></button>';
  }).join("");
@@ -442,16 +441,24 @@ function renderResults() {
   target.innerHTML=(needle || statusFilter)?empty("No matching cards","Try broadening your search or clearing the filters.",button("Clear filters","clear")):empty("No cards here yet",guidance,account&&!setAside?button("New card","new","","primary"):"");
   return;
  }
+ const supportingCounts=WaystageData.supportingCardCounts(state.cards);
+ const concernedCardIds=new Set();
+ for(const item of state.conflicts){
+  if(item.resolved) continue;
+  concernedCardIds.add(item.left);
+  concernedCardIds.add(item.right);
+ }
+ const renderCard=card=>cardMarkup(card,supportingCounts.get(card.id)??0,concernedCardIds.has(card.id));
  const groups=state.categories.map(item=>item.name).filter(name=>cards.some(card=>card.category===name));
  target.innerHTML='<div class="category-panels">'+groups.map((name,index)=>{
   const group=cards.filter(card=>card.category===name).sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity));
   const renderedStacks=new Set();
   const items=group.map(card=>{
-   if(!card.stack) return cardMarkup(card);
+   if(!card.stack) return renderCard(card);
    if(renderedStacks.has(card.stack)) return "";
    renderedStacks.add(card.stack);
    const members=group.filter(other=>other.stack===card.stack);
-   return '<details class="stack-line"><summary>'+html(card.stack)+' · '+members.length+' '+(members.length===1?"card":"cards")+'</summary><div class="card-grid">'+members.map(cardMarkup).join("")+'</div></details>';
+   return '<details class="stack-line"><summary>'+html(card.stack)+' · '+members.length+' '+(members.length===1?"card":"cards")+'</summary><div class="card-grid">'+members.map(renderCard).join("")+'</div></details>';
   }).join("");
   const panelKey=JSON.stringify([route,query,statusFilter,name]);
   const expanded=!collapsedCategories.has(panelKey);
