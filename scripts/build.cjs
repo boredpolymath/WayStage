@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 
-const files = ["index.html", "styles.css", "app-data.js", "install.js", "manifest.webmanifest"];
+const files = ["index.html", "analytics.js", "analytics.css", "styles.css", "app-data.js", "install.js", "manifest.webmanifest"];
 const dist = path.resolve("dist");
 fs.mkdirSync(dist, { recursive: true });
 for (const name of files) fs.copyFileSync(name, path.join(dist, name));

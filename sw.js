@@ -1,6 +1,6 @@
 const CACHE_NAME = "waystage-__CACHE_VERSION__";
 const SHELL = [
-  "./", "./index.html", "./styles.css", "./app-data.js", "./install.js", "./manifest.webmanifest",
+  "./", "./index.html", "./analytics.js", "./analytics.css", "./styles.css", "./app-data.js", "./install.js", "./manifest.webmanifest",
   "./waystage-icons/waystage-favicon.svg", "./waystage-icons/waystage-install-192.png", "./waystage-icons/waystage-install-512.png",
   "./waystage-icons/waystage-apple-touch-icon.png"
 ];
